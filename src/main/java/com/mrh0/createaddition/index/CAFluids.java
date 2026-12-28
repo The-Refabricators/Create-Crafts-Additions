@@ -1,77 +1,78 @@
 package com.mrh0.createaddition.index;
 
 import com.mrh0.createaddition.CreateAddition;
-import com.simibubi.create.AllFluids;
 
+import com.tterrag.registrate.fabric.SimpleFlowableFluid;
 import com.tterrag.registrate.util.entry.FluidEntry;
-import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.world.level.material.FluidState;
-import net.neoforged.neoforge.fluids.BaseFlowingFluid;
-import net.neoforged.neoforge.fluids.FluidStack;
+import dev.xhyrom.graft.extension.IFluidExtension;
+import dev.xhyrom.graft.fluid.FluidType;
+import dev.xhyrom.graft.registry.NeoForgeRegistries;
+import net.minecraft.core.Registry;
 
 public class CAFluids {
 	static {
 		CreateAddition.REGISTRATE.setCreativeTab(CreateAddition.MAIN_TAB);
 	}
 
-	public static FluidEntry<BaseFlowingFluid.Flowing> SEED_OIL;
-	public static FluidEntry<BaseFlowingFluid.Flowing> BIOETHANOL;
-
-
-	/**
-	 * (From Create)
-	 * Removing alpha from tint prevents optifine from forcibly applying biome
-	 * colors to modded fluids (Makes translucent fluids disappear)
-	 */
-	private static class NoColorFluidAttributes extends AllFluids.TintedFluidType {
-
-		public NoColorFluidAttributes(Properties properties, ResourceLocation stillTexture,
-			ResourceLocation flowingTexture) {
-			super(properties, stillTexture, flowingTexture);
-		}
-
-		@Override
-		protected int getTintColor(FluidStack stack) {
-			return NO_TINT;
-		}
-
-		@Override
-		public int getTintColor(FluidState state, BlockAndTintGetter world, BlockPos pos) {
-			return 0x00ffffff;
-		}
-
-	}
+	public static FluidEntry<SimpleFlowableFluid.Flowing> SEED_OIL;
+	public static FluidEntry<SimpleFlowableFluid.Flowing> BIOETHANOL;
 
 	public static void register() {
-		var seedOil = CreateAddition.REGISTRATE.fluid("seed_oil", CreateAddition.asResource("fluid/seed_oil_still"), CreateAddition.asResource("fluid/seed_oil_flow"),
-				NoColorFluidAttributes::new)
-				.properties(b -> b.viscosity(2000)
-						.density(1400))
+		SEED_OIL = registerFluid("seed_oil", 2000, 1400);
+		BIOETHANOL = registerFluid("bioethanol", 2500, 1600);
+	}
+
+	private static FluidEntry<SimpleFlowableFluid.Flowing> registerFluid(String name, int viscosity, int density) {
+		// Create tags its fluids as water to get physics. These fluids burn, so they use a Graft fluid type instead:
+		// entities swim and drown in them, but fire is not put out and lava does not turn into stone.
+		// Graft also passes the name and viscosity on to Fabric's fluid attributes.
+		FluidType type = Registry.register(NeoForgeRegistries.FLUID_TYPES, CreateAddition.asResource(name),
+				new FluidType(FluidType.Properties.create()
+						.descriptionId("fluid.createaddition." + name)
+						.viscosity(viscosity)
+						.density(density)));
+
+		var builder = CreateAddition.REGISTRATE.fluid(name,
+						CreateAddition.asResource("fluid/" + name + "_still"),
+						CreateAddition.asResource("fluid/" + name + "_flow"),
+						properties -> (SimpleFlowableFluid.Flowing) new TypedFlowing(properties, type))
 				.fluidProperties(p -> p.levelDecreasePerBlock(2)
 						.tickRate(15)
-						.slopeFindDistance(6)
-						.explosionResistance(100f))
-				.source(BaseFlowingFluid.Flowing.Source::new);
+						.flowSpeed(6)
+						.blastResistance(100f))
+				.source(properties -> new TypedSource(properties, type));
 
-		seedOil.bucket()
-			.properties(p -> p.stacksTo(1))
-			.register();
-		SEED_OIL = seedOil.register();
+		builder.bucket()
+				.properties(p -> p.stacksTo(1))
+				.register();
+		return builder.register();
+	}
 
-		var bioethanol = CreateAddition.REGISTRATE.fluid("bioethanol", CreateAddition.asResource("fluid/bioethanol_still"), CreateAddition.asResource("fluid/bioethanol_flow"),
-				NoColorFluidAttributes::new)
-				.properties(b -> b.viscosity(2500)
-						.density(1600))
-				.fluidProperties(p -> p.levelDecreasePerBlock(2)
-						.tickRate(15)
-						.slopeFindDistance(6)
-						.explosionResistance(100f))
-				.source(BaseFlowingFluid.Flowing.Source::new);
-		bioethanol.bucket()
-			.properties(p -> p.stacksTo(1))
-			.register();
-		BIOETHANOL = bioethanol.register();
+	private static class TypedFlowing extends SimpleFlowableFluid.Flowing implements IFluidExtension {
+		private final FluidType type;
+
+		private TypedFlowing(Properties properties, FluidType type) {
+			super(properties);
+			this.type = type;
+		}
+
+		@Override
+		public FluidType getFluidType() {
+			return type;
+		}
+	}
+
+	private static class TypedSource extends SimpleFlowableFluid.Source implements IFluidExtension {
+		private final FluidType type;
+
+		private TypedSource(Properties properties, FluidType type) {
+			super(properties);
+			this.type = type;
+		}
+
+		@Override
+		public FluidType getFluidType() {
+			return type;
+		}
 	}
 }

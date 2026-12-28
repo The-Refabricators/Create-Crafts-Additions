@@ -7,7 +7,9 @@
   ],
   "results": [
     {
-      "id": "createaddition:electrum_sheet"
+      "item": {
+        "id": "createaddition:electrum_sheet"
+      }
     }
   ]
 }

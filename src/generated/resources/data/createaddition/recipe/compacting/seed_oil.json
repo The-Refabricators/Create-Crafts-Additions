@@ -7,8 +7,8 @@
   ],
   "results": [
     {
-      "amount": 100,
-      "id": "createaddition:seed_oil"
+      "amount": 8100,
+      "fluid": "createaddition:seed_oil"
     }
   ]
 }

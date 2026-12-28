@@ -16,8 +16,8 @@
   ],
   "results": [
     {
-      "amount": 125,
-      "id": "createaddition:bioethanol"
+      "amount": 10125,
+      "fluid": "createaddition:bioethanol"
     }
   ]
 }

@@ -5,14 +5,16 @@
       "item": "createaddition:cake_base_baked"
     },
     {
-      "type": "neoforge:single",
-      "amount": 500,
+      "type": "fluid_stack",
+      "amount": 40500,
       "fluid": "create:chocolate"
     }
   ],
   "results": [
     {
-      "id": "createaddition:chocolate_cake"
+      "item": {
+        "id": "createaddition:chocolate_cake"
+      }
     }
   ]
 }

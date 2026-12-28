@@ -7,11 +7,13 @@
   ],
   "results": [
     {
-      "id": "createaddition:biomass_pellet"
+      "item": {
+        "id": "createaddition:biomass_pellet"
+      }
     },
     {
-      "amount": 50,
-      "id": "minecraft:water"
+      "amount": 4050,
+      "fluid": "minecraft:water"
     }
   ]
 }

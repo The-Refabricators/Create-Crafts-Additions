@@ -1,11 +1,11 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:not",
-      "value": {
-        "type": "neoforge:tag_empty",
-        "tag": "c:dusts/diamond"
-      }
+      "condition": "fabric:tags_populated",
+      "registry": "minecraft:item",
+      "values": [
+        "c:dusts/diamond"
+      ]
     }
   ],
   "type": "create:crushing",
@@ -17,7 +17,9 @@
   "processing_time": 300,
   "results": [
     {
-      "id": "createaddition:diamond_grit"
+      "item": {
+        "id": "createaddition:diamond_grit"
+      }
     }
   ]
 }

@@ -1,32 +1,16 @@
 package com.mrh0.createaddition.item;
 
-import java.util.function.Consumer;
-
 import com.mrh0.createaddition.config.CommonConfig;
 import com.simibubi.create.content.equipment.sandPaper.SandPaperItem;
-import com.simibubi.create.content.equipment.sandPaper.SandPaperItemRenderer;
-import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
 
-import net.minecraft.world.item.ItemStack;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-
+import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
+import net.minecraft.core.component.DataComponents;
 
 public class DiamondGritSandpaperItem extends SandPaperItem {
 	public DiamondGritSandpaperItem(Properties properties) {
 		super(properties);
-	}
-	
-	@Override
-	public int getMaxDamage(ItemStack stack) {
-		return CommonConfig.DIAMOND_GRIT_SANDPAPER_USES.get();
-	}
-
-	// This needs to be redone OnlyIn is never recommended
-	@Override
-	@Environment(EnvType.CLIENT)
-	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-		consumer.accept(SimpleCustomRenderer.create(this, new SandPaperItemRenderer()));
+		// Create's constructor always sets a durability of 8.
+		DefaultItemComponentEvents.MODIFY.register(context -> context.modify(this,
+				components -> components.set(DataComponents.MAX_DAMAGE, CommonConfig.DIAMOND_GRIT_SANDPAPER_USES.get())));
 	}
 }

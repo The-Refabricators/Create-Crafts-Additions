@@ -7,7 +7,9 @@
   ],
   "results": [
     {
-      "id": "createaddition:zinc_sheet"
+      "item": {
+        "id": "createaddition:zinc_sheet"
+      }
     }
   ]
 }

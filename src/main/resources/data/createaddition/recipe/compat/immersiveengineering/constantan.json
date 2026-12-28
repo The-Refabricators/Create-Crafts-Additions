@@ -1,4 +1,12 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "immersiveengineering"
+      ]
+    }
+  ],
   "type": "create:mixing",
   "ingredients": [
     {
@@ -10,15 +18,11 @@
   ],
   "results": [
     {
-      "id": "immersiveengineering:ingot_constantan",
-      "count": 2
+      "count": 2,
+      "item": {
+        "id": "immersiveengineering:ingot_constantan"
+      }
     }
   ],
-  "heatRequirement": "heated",
-  "neoforge:conditions": [
-    {
-    	"type": "neoforge:mod_loaded",
-    	"modid": "immersiveengineering"
-  	}
-  ]
+  "heat_requirement": "heated"
 }

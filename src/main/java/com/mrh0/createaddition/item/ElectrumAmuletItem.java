@@ -35,14 +35,14 @@ public class ElectrumAmuletItem extends Item {
         else if (offHand == stack) toCharge = mainHand;
         else return;
 
-        IEnergyStorage es = toCharge.getCapability(Capabilities.EnergyStorage.ITEM);
+        IEnergyStorage es = Capabilities.EnergyStorage.ITEM.getCapability(toCharge, null);
         boolean canCharge = es != null && es.receiveEnergy(1, true) > 0;
 
         if (canCharge && level.random.nextInt(CHARGE_CHANCE) == 0) {
             es.receiveEnergy(CHARGE_CHANCE * CommonConfig.ELECTRUM_AMULET_CHARGE_RATE.get(), false);
             player.addEffect(new MobEffectInstance(CAEffects.SHOCKING, 40, 0, false, true, true));
             if (CommonConfig.AUDIO_ENABLED.get())
-                level.playSound(null, player.blockPosition(), CASounds.LITTLE_ZAP.get(), SoundSource.PLAYERS, 0.4f, 1f);
+                level.playSound(null, player.blockPosition(), CASounds.LITTLE_ZAP, SoundSource.PLAYERS, 0.4f, 1f);
         }
     }
 }

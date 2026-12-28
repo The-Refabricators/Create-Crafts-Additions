@@ -8,14 +8,16 @@
       "item": "create:cinder_flour"
     },
     {
-      "type": "neoforge:tag",
-      "amount": 25,
-      "tag": "minecraft:lava"
+      "type": "fluid_tag",
+      "amount": 2025,
+      "fluid_tag": "minecraft:lava"
     }
   ],
   "results": [
     {
-      "id": "minecraft:netherrack"
+      "item": {
+        "id": "minecraft:netherrack"
+      }
     }
   ]
 }

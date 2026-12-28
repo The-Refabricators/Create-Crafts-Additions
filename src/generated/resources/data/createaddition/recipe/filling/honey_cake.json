@@ -5,14 +5,16 @@
       "item": "createaddition:cake_base_baked"
     },
     {
-      "type": "neoforge:tag",
-      "amount": 500,
-      "tag": "c:honey"
+      "type": "fluid_tag",
+      "amount": 40500,
+      "fluid_tag": "c:honey"
     }
   ],
   "results": [
     {
-      "id": "createaddition:honey_cake"
+      "item": {
+        "id": "createaddition:honey_cake"
+      }
     }
   ]
 }

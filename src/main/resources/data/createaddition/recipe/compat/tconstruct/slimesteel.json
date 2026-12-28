@@ -1,4 +1,12 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "tconstruct"
+      ]
+    }
+  ],
   "type": "create:mixing",
   "ingredients": [
     {
@@ -13,15 +21,11 @@
   ],
   "results": [
     {
-      "id": "tconstruct:slimesteel_ingot",
-      "count": 2
+      "count": 2,
+      "item": {
+        "id": "tconstruct:slimesteel_ingot"
+      }
     }
   ],
-  "heatRequirement": "heated",
-  "neoforge:conditions": [
-    {
-    	"type": "neoforge:mod_loaded",
-    	"modid": "tconstruct"
-  	}
-  ]
+  "heat_requirement": "heated"
 }

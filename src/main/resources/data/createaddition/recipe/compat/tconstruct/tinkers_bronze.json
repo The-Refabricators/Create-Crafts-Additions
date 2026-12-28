@@ -1,4 +1,12 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "tconstruct"
+      ]
+    }
+  ],
   "type": "create:mixing",
   "ingredients": [
     {
@@ -16,15 +24,11 @@
   ],
   "results": [
     {
-      "id": "tconstruct:tinkers_bronze_ingot",
-      "count": 3
+      "count": 3,
+      "item": {
+        "id": "tconstruct:tinkers_bronze_ingot"
+      }
     }
   ],
-  "heatRequirement": "heated",
-  "neoforge:conditions": [
-    {
-    	"type": "neoforge:mod_loaded",
-    	"modid": "tconstruct"
-  	}
-  ]
+  "heat_requirement": "heated"
 }

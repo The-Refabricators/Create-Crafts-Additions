@@ -19,9 +19,10 @@ import dev.xhyrom.graft.energy.IEnergyStorage;
 
 public class CapacitorItem extends Item {
     private static final String ENERGY_KEY = "energy";
+    private static final int EMPTY_STACK_SIZE = 16;
 
     public CapacitorItem(Properties props) {
-        super(props.stacksTo(16));
+        super(props.stacksTo(EMPTY_STACK_SIZE));
     }
 
     public static int getEnergy(ItemStack stack) {
@@ -36,22 +37,20 @@ public class CapacitorItem extends Item {
             tag.remove(ENERGY_KEY);
             if (tag.isEmpty()) stack.remove(DataComponents.CUSTOM_DATA);
             else stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+            // Equal to the default, so an empty capacitor stacks with new ones again.
+            stack.set(DataComponents.MAX_STACK_SIZE, EMPTY_STACK_SIZE);
         } else {
             CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
             tag.putInt(ENERGY_KEY, Math.min(energy, CommonConfig.CAPACITOR_CAPACITY.get()));
             stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+            stack.set(DataComponents.MAX_STACK_SIZE, 1);
         }
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        IEnergyStorage es = stack.getCapability(Capabilities.EnergyStorage.ITEM);
+        IEnergyStorage es = Capabilities.EnergyStorage.ITEM.getCapability(stack, null);
         if (es != null) tooltip.add(Util.getTextComponent(es));
-    }
-
-    @Override
-    public int getMaxStackSize(ItemStack stack) {
-        return getEnergy(stack) > 0 ? 1 : 16;
     }
 
     @Override

@@ -16,7 +16,9 @@
   ],
   "results": [
     {
-      "id": "createaddition:cake_base"
+      "item": {
+        "id": "createaddition:cake_base"
+      }
     }
   ]
 }

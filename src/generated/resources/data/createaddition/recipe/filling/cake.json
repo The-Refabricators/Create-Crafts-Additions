@@ -5,14 +5,16 @@
       "item": "createaddition:cake_base_baked"
     },
     {
-      "type": "neoforge:tag",
-      "amount": 1000,
-      "tag": "c:milk"
+      "type": "fluid_tag",
+      "amount": 81000,
+      "fluid_tag": "c:milk"
     }
   ],
   "results": [
     {
-      "id": "minecraft:cake"
+      "item": {
+        "id": "minecraft:cake"
+      }
     }
   ]
 }
