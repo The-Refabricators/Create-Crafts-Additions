@@ -1,0 +1,119 @@
+{
+  "textures": {
+    "gauge": "createaddition:block/modular_accumulator/gauge",
+    "particle": "createaddition:block/modular_accumulator/gauge"
+  },
+  "elements": [
+    {
+      "name": "needle",
+      "from": [
+        14.6,
+        5.5,
+        8
+      ],
+      "to": [
+        14.9,
+        6.5,
+        12
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            8,
+            0,
+            10,
+            0.5
+          ],
+          "texture": "#gauge"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            8.5,
+            0.5
+          ],
+          "texture": "#gauge"
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            10,
+            0.5
+          ],
+          "texture": "#gauge"
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            10,
+            0.5
+          ],
+          "texture": "#gauge"
+        }
+      }
+    },
+    {
+      "name": "hub",
+      "from": [
+        14.6,
+        5,
+        7
+      ],
+      "to": [
+        15.2,
+        7,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            1,
+            9,
+            2
+          ],
+          "texture": "#gauge"
+        },
+        "east": {
+          "uv": [
+            8,
+            1,
+            9,
+            2
+          ],
+          "texture": "#gauge"
+        },
+        "south": {
+          "uv": [
+            8,
+            1,
+            9,
+            2
+          ],
+          "texture": "#gauge"
+        },
+        "up": {
+          "uv": [
+            8,
+            1,
+            9,
+            2
+          ],
+          "texture": "#gauge"
+        },
+        "down": {
+          "uv": [
+            8,
+            1,
+            9,
+            2
+          ],
+          "texture": "#gauge"
+        }
+      }
+    }
+  ]
+}

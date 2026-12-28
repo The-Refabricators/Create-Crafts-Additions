@@ -1,7 +1,7 @@
 {
     "textures": {
         "particle": "createaddition:block/chocolate_cake/side",
-        "bottom": "createaddition:block/chocolate_cake/bottom",
+        "bottom": "minecraft:block/cake_bottom",
         "top": "createaddition:block/chocolate_cake/top",
         "side": "createaddition:block/chocolate_cake/side",
         "inside": "createaddition:block/chocolate_cake/inner"

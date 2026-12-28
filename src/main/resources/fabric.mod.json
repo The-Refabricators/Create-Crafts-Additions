@@ -8,6 +8,7 @@
   "contributors": ["The Refabricators"],
   "contact": { "homepage": "https://github.com/mrh0/createaddition" },
   "license": "MIT",
+  "icon": "assets/createaddition/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": ["com.mrh0.createaddition.CreateAddition"],

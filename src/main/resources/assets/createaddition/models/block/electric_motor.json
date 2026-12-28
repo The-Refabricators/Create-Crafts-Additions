@@ -1,9 +1,9 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "createaddition:block/electric_motor/coil",
+		"0": "createaddition:block/electric_motor/brass_electric_motor",
 		"1": "create:block/depot_top",
-		"particle": "createaddition:block/electric_motor/coil"
+		"particle": "createaddition:block/electric_motor/brass_electric_motor"
 	},
 	"elements": [
 		{

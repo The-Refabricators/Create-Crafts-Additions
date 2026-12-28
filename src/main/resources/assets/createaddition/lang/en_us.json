@@ -148,6 +148,7 @@
 	"statusbar.createaddition.wire.connect_out": "Wire connector output selected",
 
 	"statusbar.createaddition.wire.long": "Wire is too long",
+	"statusbar.createaddition.wire.obstructed": "Wire is obstructed",
 	"statusbar.createaddition.wire.count": "Wire node is full",
 	"statusbar.createaddition.wire.removed": "Wire removed",
 	"statusbar.createaddition.wire.exists": "Wire connection already exists",

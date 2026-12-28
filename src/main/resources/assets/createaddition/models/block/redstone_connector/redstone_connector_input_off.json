@@ -1,10 +1,10 @@
 {
 	"credit": "Made with Blockbench",
 	"textures": {
-		"1": "createaddition:block/redstone_connector/redstone_connector_off",
+		"1": "createaddition:block/redstone_relay/redstone_relay_stone",
 		"2": "block/smooth_stone",
-		"3": "createaddition:block/redstone_connector/redstone_connector_base_off",
-		"particle": "createaddition:block/redstone_connector/redstone_connector_base_off"
+		"3": "createaddition:block/redstone_relay/redstone_relay_stone",
+		"particle": "createaddition:block/redstone_relay/redstone_relay_stone"
 	},
 	"elements": [
 		{

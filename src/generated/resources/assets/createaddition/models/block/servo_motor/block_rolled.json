@@ -1,12 +1,87 @@
 {
-  "parent": "createaddition:block/servo_motor/block",
-  "transform": {
-    "origin": "center",
-    "rotation": [
-      0.0,
-      0.0,
-      0.70710677,
-      0.70710677
-    ]
-  }
+  "textures": {
+    "0": "createaddition:block/servo_motor/block",
+    "particle": "createaddition:block/servo_motor/block"
+  },
+  "elements": [
+    {
+      "name": "housing",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#0",
+          "rotation": 90,
+          "cullface": "north"
+        },
+        "up": {
+          "uv": [
+            0,
+            2,
+            8,
+            8
+          ],
+          "texture": "#0",
+          "cullface": "up"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#0",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            0,
+            2,
+            8,
+            8
+          ],
+          "texture": "#0",
+          "rotation": 180,
+          "cullface": "down"
+        },
+        "west": {
+          "uv": [
+            8,
+            10,
+            16,
+            16
+          ],
+          "texture": "#0",
+          "rotation": 270,
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [
+            0,
+            10,
+            8,
+            16
+          ],
+          "texture": "#0",
+          "rotation": 90,
+          "cullface": "east"
+        }
+      }
+    }
+  ]
 }
