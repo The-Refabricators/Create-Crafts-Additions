@@ -85,7 +85,7 @@ public class WireGraph extends SavedData {
 		if (serverLevel.getServer().getLevel(serverLevel.dimension()) != serverLevel) return null;
 		graph = serverLevel.getDataStorage().computeIfAbsent(new SavedData.Factory<>(
 				() -> new WireGraph(serverLevel),
-				(tag, registries) -> load(serverLevel, tag)), DATA_NAME);
+				(tag, registries) -> load(serverLevel, tag), null), DATA_NAME);
 		GRAPHS.put(serverLevel, graph);
 		return graph;
 	}

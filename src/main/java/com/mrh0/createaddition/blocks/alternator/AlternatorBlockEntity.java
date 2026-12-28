@@ -1,11 +1,10 @@
 package com.mrh0.createaddition.blocks.alternator;
 
-import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.List;
 
 import com.mrh0.createaddition.CreateAddition;
 import com.mrh0.createaddition.config.CommonConfig;
+import com.mrh0.createaddition.energy.EnergyAccess;
 import com.mrh0.createaddition.energy.IEnergyProvider;
 import com.mrh0.createaddition.energy.InternalEnergyStorage;
 import com.mrh0.createaddition.index.CABlockEntities;
@@ -23,14 +22,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import dev.xhyrom.graft.capability.Capabilities;
 import dev.xhyrom.graft.capability.RegisterCapabilitiesEvent;
 import dev.xhyrom.graft.energy.IEnergyStorage;
@@ -41,9 +38,6 @@ public class AlternatorBlockEntity extends KineticBlockEntity implements IEnergy
 
 	protected final InternalEnergyStorage energy;
 	private final IEnergyStorage capability;
-
-	private final EnumSet<Direction> invalidSides = EnumSet.allOf(Direction.class);
-	private final EnumMap<Direction, BlockCapabilityCache<IEnergyStorage, Direction>> cache = new EnumMap<>(Direction.class);
 
 	public AlternatorBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
 		super(typeIn, pos, state);
@@ -91,30 +85,24 @@ public class AlternatorBlockEntity extends KineticBlockEntity implements IEnergy
 	}
 
 	@Override
-	public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-		super.writeSafe(tag, registries);
+	protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+		super.write(tag, registries, clientPacket);
 		energy.write(tag);
 	}
-
-	private boolean firstTickState = true;
 
 	@Override
 	public void tick() {
 		super.tick();
 		if (level == null) return;
 		if (level.isClientSide()) return;
-		if (firstTickState) firstTick();
-		firstTickState = false;
 
 		if (Math.abs(getSpeed()) > 0 && isSpeedRequirementFulfilled())
 			energy.internalProduceEnergy(getEnergyProductionRate((int)getSpeed()));
 
 		for (Direction d : Direction.values()) {
 			if(!isEnergyOutput(d)) continue;
-			IEnergyStorage ies = cache.get(d).getCapability();
-			if(ies == null) continue;
-			int ext = energy.extractEnergy(ies.receiveEnergy(CommonConfig.ALTERNATOR_MAX_OUTPUT.get(), true), false);
-			ies.receiveEnergy(ext, false);
+			IEnergyStorage ies = EnergyAccess.neighbour(level, worldPosition, d);
+			if(ies != null) energy.transferTo(ies, CommonConfig.ALTERNATOR_MAX_OUTPUT.get());
 		}
 	}
 
@@ -139,25 +127,6 @@ public class AlternatorBlockEntity extends KineticBlockEntity implements IEnergy
 	@Override
 	protected Block getStressConfigKey() {
 		return CABlocks.ALTERNATOR.get();
-	}
-
-	public void firstTick() {
-		updateCache();
-	}
-
-	public void updateCache() {
-		if (level == null) return;
-		if (level.isClientSide()) return;
-		for (Direction side : Direction.values()) {
-			cache.put(side, BlockCapabilityCache.create(
-					Capabilities.EnergyStorage.BLOCK,
-					(ServerLevel) level,
-					getBlockPos().relative(side),
-					side.getOpposite(),
-					() -> !this.isRemoved(),
-					() -> invalidSides.add(side)
-			));
-		}
 	}
 
 	@Override

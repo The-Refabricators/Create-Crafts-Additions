@@ -6,7 +6,6 @@ import java.util.Optional;
 
 import com.mojang.serialization.Codec;
 import com.mrh0.createaddition.CreateAddition;
-import com.mrh0.createaddition.compat.sable.SableUtil;
 import com.mrh0.createaddition.energy.IWireNode;
 import com.mrh0.createaddition.energy.LocalNode;
 
@@ -85,11 +84,6 @@ final class WireGraphVerifier {
 	}
 
 	private void readFromDisk(long pos) {
-		// Sub-level plots may not be stored like normal chunks; their nodes register when they load.
-		if (CreateAddition.SABLE_ACTIVE && SableUtil.isInSubLevel(level, BlockPos.of(pos))) {
-			unresolved.add(pos);
-			return;
-		}
 		long chunk = ChunkPos.asLong(SectionPos.blockToSectionCoord(BlockPos.getX(pos)), SectionPos.blockToSectionCoord(BlockPos.getZ(pos)));
 		LongOpenHashSet positions = waitingForDisk.get(chunk);
 		if (positions == null) {

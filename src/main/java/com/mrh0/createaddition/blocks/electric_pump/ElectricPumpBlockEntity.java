@@ -137,13 +137,6 @@ public class ElectricPumpBlockEntity extends PumpBlockEntity {
 	}
 
 	@Override
-	public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-		super.writeSafe(tag, registries);
-		energy.write(tag);
-		tag.putBoolean("Active", active);
-	}
-
-	@Override
 	public void tick() {
 		super.tick();
 

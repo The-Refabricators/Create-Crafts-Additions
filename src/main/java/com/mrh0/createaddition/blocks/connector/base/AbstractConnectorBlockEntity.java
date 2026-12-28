@@ -5,8 +5,6 @@ import java.util.List;
 import java.util.Set;
 
 import com.mrh0.createaddition.CreateAddition;
-import com.mrh0.createaddition.compat.sable.ISableRender;
-import com.mrh0.createaddition.compat.sable.SableUtil;
 import com.mrh0.createaddition.config.CommonConfig;
 import com.mrh0.createaddition.debug.IDebugDrawer;
 import com.mrh0.createaddition.energy.*;
@@ -28,18 +26,16 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import dev.xhyrom.graft.capability.Capabilities;
 import dev.xhyrom.graft.energy.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
-public abstract class AbstractConnectorBlockEntity extends SmartBlockEntity implements IWireNode, IObserveBlockEntity, IHaveGoggleInformation, IDebugDrawer, IEnergyProvider, ISableRender {
+public abstract class AbstractConnectorBlockEntity extends SmartBlockEntity implements IWireNode, IObserveBlockEntity, IHaveGoggleInformation, IDebugDrawer, IEnergyProvider {
 
 	private final Set<LocalNode> wireCache = new HashSet<>();
 	private final LocalNode[] localNodes;
@@ -50,7 +46,6 @@ public abstract class AbstractConnectorBlockEntity extends SmartBlockEntity impl
 	private boolean firstTick = true;
 
 	public InterfaceEnergyHandler internal = new InterfaceEnergyHandler();
-	protected BlockCapabilityCache<IEnergyStorage, Direction> external;
 
 	public AbstractConnectorBlockEntity(BlockEntityType<?> blockEntityTypeIn, BlockPos pos, BlockState state) {
 		super(blockEntityTypeIn, pos, state);
@@ -203,7 +198,7 @@ public abstract class AbstractConnectorBlockEntity extends SmartBlockEntity impl
 			}
 		}
 
-		// Only when already in the level (e.g. /data); on chunk load the level isn't set yet and onLoad registers instead.
+		// Only when already in the level (e.g. /data); on chunk load the level isn't set yet and GameEvents registers it instead.
 		if (!clientPacket) WireGraph.nodeChanged(level, this);
 	}
 
@@ -269,48 +264,25 @@ public abstract class AbstractConnectorBlockEntity extends SmartBlockEntity impl
 		if(level.isClientSide()) return;
 
 		networkTick(network);
-
-		if (CreateAddition.SABLE_ACTIVE
-				&& !SableUtil.isInSubLevel(level, getBlockPos())) {
-			sableDistanceCheckTicker++;
-			if (sableDistanceCheckTicker >= 10) {
-				sableDistanceCheckTicker = 0;
-				SableUtil.breakWires(level, (IWireNode) this);
-			}
-		}
 	}
-
-	private int sableDistanceCheckTicker;
 
 	private void networkTick(EnergyNetwork network) {
 		ConnectorMode mode = getMode();
 		if(level == null) return;
 		if(level.isClientSide()) return;
 		if(network == null) return;
-		if(external == null) {
-			updateExternalEnergyStorage();
-			if(external == null) {
-				return;
-			}
-		}
-		IEnergyStorage otherStorage = external.getCapability();
+		IEnergyStorage otherStorage = EnergyAccess.neighbour(level, getBlockPos(), getBlockState().getValue(AbstractConnectorBlock.FACING));
 		if (otherStorage == null) return;
 
 		if (mode == ConnectorMode.Push) {
 			int pulled = network.pull(network.demand(otherStorage.receiveEnergy(getMaxOut(), true)));
-			otherStorage.receiveEnergy(pulled, false);
+			network.refund(pulled - otherStorage.receiveEnergy(pulled, false));
 		}
 
 		if (mode == ConnectorMode.Pull) {
 			int toPush = otherStorage.extractEnergy(network.push(getMaxIn(), true), false);
 			network.push(toPush);
 		}
-	}
-
-	@Override
-	public void onLoad() {
-		super.onLoad();
-		WireGraph.nodeLoaded(level, this);
 	}
 
 	// Chunk unloaded or block removed.
@@ -390,22 +362,6 @@ public abstract class AbstractConnectorBlockEntity extends SmartBlockEntity impl
 		return this.getBlockState().getValue(AbstractConnectorBlock.MODE).isActive();
 	}
 
-	public void updateExternalEnergyStorage() {
-		if (level == null) return;
-		if (!(level instanceof ServerLevel)) return;
-		if (!level.isLoaded(getBlockPos())) return;
-		var side = getBlockState().getValue(AbstractConnectorBlock.FACING);
-
-		external = BlockCapabilityCache.create(
-			Capabilities.EnergyStorage.BLOCK, // capability to cache
-			(ServerLevel) level, // level
-			getPos().relative(side),
-			side.getOpposite(),
-			() -> !this.isRemoved(), // validity check (because the cache might outlive the object it belongs to)
-			() -> {} // invalidation listener
-		);
-	}
-
 	@Override
 	public void drawDebug() {
 		if (level == null) return;
@@ -432,7 +388,7 @@ public abstract class AbstractConnectorBlockEntity extends SmartBlockEntity impl
 		// Outline connected power
 		BlockPos pos = worldPosition.relative(getBlockState().getValue(AbstractConnectorBlock.FACING));
 
-		var cap = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, getBlockState().getValue(AbstractConnectorBlock.FACING).getOpposite());
+		var cap = Capabilities.EnergyStorage.BLOCK.getCapability(level, pos, getBlockState().getValue(AbstractConnectorBlock.FACING).getOpposite());
 		//if(ignoreCapSide() && !cap.isPresent()) cap = te.getCapability(ForgeCapabilities.ENERGY);
 
 		if (cap == null) return;

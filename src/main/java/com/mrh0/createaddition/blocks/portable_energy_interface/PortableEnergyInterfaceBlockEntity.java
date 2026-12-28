@@ -45,9 +45,7 @@ public class PortableEnergyInterfaceBlockEntity extends PortableStorageInterface
 
 	@Override
 	protected void invalidateCapability() {
-		if (level == null) return;
-		level.invalidateCapabilities(getBlockPos());
-		// this.capability.invalidate();
+		// Neighbours look the storage up again on every use.
 	}
 
 	@Override

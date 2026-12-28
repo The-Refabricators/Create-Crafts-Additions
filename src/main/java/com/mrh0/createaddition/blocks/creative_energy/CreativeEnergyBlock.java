@@ -39,16 +39,6 @@ public class CreativeEnergyBlock extends CrateBlock implements IBE<CreativeEnerg
 	}
 	
 	@Override
-	public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
-		BlockEntity tileentity = state.hasBlockEntity() ? worldIn.getBlockEntity(pos) : null;
-		if(tileentity != null) {
-			if(tileentity instanceof CreativeEnergyBlockEntity) {
-				((CreativeEnergyBlockEntity)tileentity).updateCache();
-			}
-		}
-	}
-
-	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
 		return CABlockEntities.CREATIVE_ENERGY.create(pos, state);
 	}

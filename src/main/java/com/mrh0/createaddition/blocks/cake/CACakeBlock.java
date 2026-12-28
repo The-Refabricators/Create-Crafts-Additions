@@ -1,15 +1,10 @@
 package com.mrh0.createaddition.blocks.cake;
 
-import com.mrh0.createaddition.CreateAddition;
-import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CakeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -44,29 +39,4 @@ public class CACakeBlock extends CakeBlock {
 		}
 	}
 
-
-	public static <T extends Block> void makeBlockState(DataGenContext<Block, T> ctx, RegistrateBlockstateProvider provider) {
-		BlockModelProvider models = provider.models();
-		String basePath = "block/" + BlockGenHelper.getBlockName(ctx.get()) + "/";
-		MultiPartBlockStateBuilder builder = provider.getMultipartBuilder(ctx.get());
-
-		for(Integer bytes: BITES.getPossibleValues()) {
-			if(bytes == 0) {
-				builder.part()
-						.modelFile(models.getExistingFile(ResourceLocation.fromNamespaceAndPath(CreateAddition.MODID, basePath + "cake")))
-						.addModel()
-						.condition(BITES, 0)
-						.end();
-			}
-			else {
-				builder.part()
-						.modelFile(models.getExistingFile(ResourceLocation.fromNamespaceAndPath(CreateAddition.MODID, basePath + "slice" + bytes)))
-						.addModel()
-						.condition(BITES, bytes)
-						.end();
-			}
-
-		}
-
-	}
 }

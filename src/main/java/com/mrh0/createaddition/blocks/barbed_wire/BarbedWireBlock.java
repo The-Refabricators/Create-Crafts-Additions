@@ -1,15 +1,11 @@
 package com.mrh0.createaddition.blocks.barbed_wire;
 
-import com.mrh0.createaddition.CreateAddition;
 import com.mrh0.createaddition.config.CommonConfig;
 import com.mrh0.createaddition.index.CADamageTypes;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
-import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,9 +22,8 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.IShearable;
 
-public class BarbedWireBlock extends Block implements IShearable, SimpleWaterloggedBlock, IWrenchable {
+public class BarbedWireBlock extends Block implements SimpleWaterloggedBlock, IWrenchable {
 	public static final BooleanProperty VERTICAL = BooleanProperty.create("vertical");
 	public static final DirectionProperty HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -76,18 +71,5 @@ public class BarbedWireBlock extends Block implements IShearable, SimpleWaterlog
 					.setValue(HORIZONTAL_FACING, c.getClickedFace().getOpposite())
 					.setValue(VERTICAL, true)
 					.setValue(WATERLOGGED, fluidstate.getType() == Fluids.WATER);
-	}
-
-    public static void makeBlockState(DataGenContext<Block, BarbedWireBlock> ctx, RegistrateBlockstateProvider provider) {
-		BlockModelProvider models = provider.models();
-		String basePath = "block/barbed_wire/block";
-		ModelFile.ExistingModelFile model = models.getExistingFile(ResourceLocation.fromNamespaceAndPath(CreateAddition.MODID, basePath));
-		VariantBlockStateBuilder builder = provider.getVariantBuilder(ctx.get());
-		builder.forAllStates(state -> ConfiguredModel.builder()
-				.modelFile(model)
-				.rotationX(state.getValue(VERTICAL) ? 90 : 0)
-				.rotationY(((int) state.getValue(BlockStateProperties.HORIZONTAL_FACING).toYRot() + (state.getValue(VERTICAL) ? 0: 90)) % 360)
-				.build()
-		);
 	}
 }

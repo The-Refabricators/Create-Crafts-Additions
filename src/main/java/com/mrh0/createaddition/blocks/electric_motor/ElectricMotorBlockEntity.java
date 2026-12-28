@@ -117,6 +117,8 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
 
 	@Override
 	public void initialize() {
+		// A running motor is saved as active; without its speed it would stop and restart on every load.
+		motorSpeed = generatedSpeed.getValue();
 		super.initialize();
 		if (!hasSource() || getGeneratedSpeed() > getTheoreticalSpeed())
 			updateGeneratedRotation();
@@ -143,8 +145,8 @@ public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
 	}
 
 	@Override
-	public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-		super.writeSafe(tag, registries);
+	protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+		super.write(tag, registries, clientPacket);
 		energy.write(tag);
 		tag.putBoolean("active", active);
 	}

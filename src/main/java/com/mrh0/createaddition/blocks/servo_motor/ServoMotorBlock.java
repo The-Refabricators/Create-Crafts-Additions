@@ -1,5 +1,6 @@
 package com.mrh0.createaddition.blocks.servo_motor;
 
+import io.github.fabricators_of_create.porting_lib.block.ConnectableRedstoneBlock;
 import com.mrh0.createaddition.index.CABlockEntities;
 import com.mrh0.createaddition.shapes.CAShapes;
 import com.simibubi.create.api.contraption.transformable.TransformableBlock;
@@ -37,7 +38,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import org.jetbrains.annotations.Nullable;
 
-public class ServoMotorBlock extends DirectionalKineticBlock implements IBE<ServoMotorBlockEntity>, TransformableBlock {
+public class ServoMotorBlock extends DirectionalKineticBlock implements IBE<ServoMotorBlockEntity>, TransformableBlock, ConnectableRedstoneBlock {
 
 	private static final VoxelShaper OCCLUSION_SHAPE = CAShapes.shape(0, 0, 0, 16, 12, 16).forDirectional();
 

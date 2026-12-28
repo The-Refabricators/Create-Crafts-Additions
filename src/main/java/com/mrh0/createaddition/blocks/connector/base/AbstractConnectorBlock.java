@@ -28,7 +28,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -129,7 +128,6 @@ public abstract class AbstractConnectorBlock<BE extends AbstractConnectorBlockEn
 		BlockEntity be = c.getLevel().getBlockEntity(c.getClickedPos());
 		if(be == null) return IWrenchable.super.onSneakWrenched(state, c);
 		if(!(be instanceof IWireNode cbe)) return IWrenchable.super.onSneakWrenched(state, c);
-		// if(be instanceof AbstractConnectorBlockEntity acbe) acbe.updateExternalEnergyStorage();
 
 		if (!c.getLevel().isClientSide() && c.getPlayer() != null)
 			cbe.dropWires(c.getLevel(), c.getPlayer(), !c.getPlayer().isCreative());
@@ -165,11 +163,6 @@ public abstract class AbstractConnectorBlock<BE extends AbstractConnectorBlockEn
 	public BlockState rotate(BlockState state, Rotation direction) {
 		// Handle old rotation.
 		return state.setValue(FACING, direction.rotate(state.getValue(FACING)));
-	}
-
-	@Override
-	public BlockState rotate(BlockState state, LevelAccessor world, BlockPos pos, Rotation direction) {
-		return rotate(state, direction);
 	}
 
 	@Override

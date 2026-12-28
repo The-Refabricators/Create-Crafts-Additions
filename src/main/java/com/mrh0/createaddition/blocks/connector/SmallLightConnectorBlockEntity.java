@@ -50,9 +50,9 @@ public class SmallLightConnectorBlockEntity extends AbstractConnectorBlockEntity
     }
 
     @Override
-    public void writeSafe(CompoundTag nbt, HolderLookup.Provider registries) {
+    public void write(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
         nbt.putInt("tick_toggle_timer", tickToggleTimer);
-        super.writeSafe(nbt, registries);
+        super.write(nbt, registries, clientPacket);
     }
 
     @Override

@@ -68,7 +68,6 @@ public class CABlocks {
             .block("electric_motor", ElectricMotorBlock::new)
 			.initialProperties(SharedProperties::softMetal)
 			.transform(pickaxeOnly())
-			.blockstate(BlockGenHelper.directionalBlockState())
             .onRegister(BlockStressValues.setGeneratorSpeed(256, true))
             .onRegister((block) -> BlockStressValues.CAPACITIES.register(block, () -> CommonConfig.MAX_STRESS.get()/256f))
 			.item()
@@ -80,7 +79,6 @@ public class CABlocks {
 			.initialProperties(SharedProperties::softMetal)
 			.properties(p -> p.noOcclusion())
 			.transform(pickaxeOnly())
-			.blockstate(BlockGenHelper.pumpBlockState())
 			.item()
 			.transform(customItemModel())
 			.register();
@@ -92,7 +90,6 @@ public class CABlocks {
 			.initialProperties(SharedProperties::softMetal)
 			.properties(p -> p.noOcclusion())
 			.transform(pickaxeOnly())
-			.blockstate(BlockGenHelper.rollableDirectionalBlockState(ServoMotorBlock::getTop))
             .onRegister(BlockStressValues.setGeneratorSpeed(256, true))
             .onRegister((block) -> BlockStressValues.CAPACITIES.register(block, () -> CommonConfig.MAX_STRESS.get()/256f))
 			.item()
@@ -105,7 +102,6 @@ public class CABlocks {
             .block("alternator", AlternatorBlock::new)
 			.initialProperties(SharedProperties::softMetal)
 			.transform(pickaxeOnly())
-		    .blockstate(BlockGenHelper.directionalBlockState())
             .onRegister((block) -> BlockStressValues.IMPACTS.register(block, () -> CommonConfig.MAX_STRESS.get()/256f))
 			.item()
 			.transform(customItemModel())
@@ -118,14 +114,12 @@ public class CABlocks {
 			.initialProperties(SharedProperties::stone)
             .onRegister((block) -> BlockStressValues.IMPACTS.register(block, () -> CommonConfig.ROLLING_MILL_STRESS.get()))
 			.transform(axeOrPickaxe())
-			.blockstate(BlockGenHelper.horizontalBlockState())
 			.item()
 			.transform(customItemModel())
 			.register();
 
 	public static final BlockEntry<CreativeEnergyBlock> CREATIVE_ENERGY = CreateAddition.REGISTRATE.block("creative_energy", CreativeEnergyBlock::new)
 			.initialProperties(SharedProperties::softMetal)
-			.blockstate(BlockGenHelper.simpleBlock())
 			.item()
 			.properties(p -> p.rarity(Rarity.EPIC))
 			.transform(customItemModel())
@@ -134,15 +128,14 @@ public class CABlocks {
 	public static final BlockEntry<SmallConnectorBlock> SMALL_CONNECTOR = CreateAddition.REGISTRATE.block("connector",  SmallConnectorBlock::new)
 			.initialProperties(SharedProperties::stone)
 			.onRegister(movementBehaviour(new NodeMovementBehaviour()))
-			.blockstate(SmallConnectorBlock::makeBlockState)
 			.item()
 			.transform(customItemModel("connector","small","item"))
 			.register();
 
 	public static final BlockEntry<SmallLightConnectorBlock> SMALL_LIGHT_CONNECTOR = CreateAddition.REGISTRATE.block("small_light_connector",  SmallLightConnectorBlock::new)
 			.initialProperties(SharedProperties::stone)
+			.properties(p -> p.lightLevel(state -> state.getValue(SmallLightConnectorBlock.POWERED) ? 15 : 0))
 			.onRegister(movementBehaviour(new NodeMovementBehaviour()))
-			.blockstate(SmallLightConnectorBlock::makeBlockState)
 			.item()
 			.transform(customItemModel("connector","small_light","item"))
 			.register();
@@ -150,7 +143,6 @@ public class CABlocks {
 	public static final BlockEntry<LargeConnectorBlock> LARGE_CONNECTOR = CreateAddition.REGISTRATE.block("large_connector",  LargeConnectorBlock::new)
 			.initialProperties(SharedProperties::stone)
 			.onRegister(movementBehaviour(new NodeMovementBehaviour()))
-			.blockstate(LargeConnectorBlock::makeBlockState)
 			.item()
 			.transform(customItemModel("connector","large","item"))
 			.register();
@@ -166,7 +158,6 @@ public class CABlocks {
 	public static final BlockEntry<RedstoneRelayBlock> REDSTONE_RELAY = CreateAddition.REGISTRATE.block("redstone_relay",  RedstoneRelayBlock::new)
 			.initialProperties(SharedProperties::stone)
 			.onRegister(movementBehaviour(new NodeMovementBehaviour()))
-			.blockstate(RedstoneRelayBlock::makeBlockState)
 			.item()
 			.transform(customItemModel())
 			.register();
@@ -174,7 +165,6 @@ public class CABlocks {
 	public static final BlockEntry<CACakeBlock> CHOCOLATE_CAKE = CreateAddition.REGISTRATE.block("chocolate_cake",  CACakeBlock::new)
 			.initialProperties(() -> Blocks.CAKE)
 			.properties(props -> props.sound(SoundType.WOOL).strength(0.5f))
-			.blockstate(CACakeBlock::makeBlockState)
 			.item()
 			.transform(customItemModel())
 			.loot((lt,b) -> lt.add(b, BlockLootSubProvider.noDrop()))
@@ -183,7 +173,6 @@ public class CABlocks {
 	public static final BlockEntry<CACakeBlock> HONEY_CAKE = CreateAddition.REGISTRATE.block("honey_cake",  CACakeBlock::new)
 			.initialProperties(() -> Blocks.CAKE)
 			.properties(props -> props.sound(SoundType.WOOL).strength(0.5f))
-			.blockstate(CACakeBlock::makeBlockState)
 			.item()
 			.transform(customItemModel())
 			.loot((lt,b) -> lt.add(b, BlockLootSubProvider.noDrop()))
@@ -200,7 +189,6 @@ public class CABlocks {
 			.block("barbed_wire",  BarbedWireBlock::new)
 			.initialProperties(() -> Blocks.COBWEB)
 			.properties(props -> props.noCollission().requiresCorrectToolForDrops().strength(4.0F))
-			.blockstate(BarbedWireBlock::makeBlockState)
 			.item()
 			.transform(customItemModel())
 			.register();
@@ -209,7 +197,6 @@ public class CABlocks {
 			.block("tesla_coil",  TeslaCoilBlock::new)
 			.initialProperties(SharedProperties::softMetal)
 			.properties(p -> p.lightLevel(state -> state.getValue(TeslaCoilBlock.POWERED) ? 10 : 0))
-			.blockstate(TeslaCoilBlock::makeBlockState)
 			.item(AssemblyOperatorBlockItem::new)
 			.transform(customItemModel())
 			.register();
@@ -222,7 +209,6 @@ public class CABlocks {
 			.onRegister(connectedTextures(ModularAccumulatorCTBehaviour::new))
 			.transform(displaySource(CADisplaySources.MODULAR_ACCUMULATOR))
 			.addLayer(() -> RenderType::cutoutMipped)
-			.blockstate(ModularAccumulatorBlock::makeBlockState)
 			.item(ModularAccumulatorBlockItem::new)
 			.transform(customItemModel())
 			.register();
@@ -267,7 +253,6 @@ public class CABlocks {
 			.block("biomass_pellet_block", Block::new)
 			.initialProperties(() -> Blocks.DRIED_KELP_BLOCK)
 			.properties(p -> p.mapColor(MapColor.COLOR_GREEN))
-			.blockstate(BlockGenHelper.simpleBlock())
 			.item(BiomassPelletBlockItem::new)
 			.transform(customItemModel())
 			.register();
@@ -275,7 +260,6 @@ public class CABlocks {
 	public static final BlockEntry<Block> ELECTRUM_BLOCK = CreateAddition.REGISTRATE.block("electrum_block", Block::new)
 			.initialProperties(() -> Blocks.GOLD_BLOCK)
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_YELLOW))
-			.blockstate(BlockGenHelper.simpleBlock())
 			.item()
 			.transform(customItemModel())
 			.register();
@@ -287,7 +271,6 @@ public class CABlocks {
 			.transform(displaySource(CADisplaySources.DIGITAL_ADAPTER))
 //			.item(DigitalAdapterBlockItem::new)
 			//.transform(customItemModel())
-			.blockstate(BlockGenHelper.simpleBlock())
 			.item()
 			.transform(customItemModel())
 			.register();

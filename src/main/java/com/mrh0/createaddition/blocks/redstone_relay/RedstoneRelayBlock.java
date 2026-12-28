@@ -1,6 +1,6 @@
 package com.mrh0.createaddition.blocks.redstone_relay;
 
-import com.mrh0.createaddition.CreateAddition;
+import io.github.fabricators_of_create.porting_lib.block.ConnectableRedstoneBlock;
 import com.mrh0.createaddition.energy.IWireNode;
 import com.mrh0.createaddition.energy.NodeRotation;
 import com.mrh0.createaddition.index.CABlockEntities;
@@ -10,13 +10,10 @@ import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 
-import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import net.createmod.catnip.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
@@ -47,7 +44,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.ticks.TickPriority;
 import org.jetbrains.annotations.Nullable;
 
-public class RedstoneRelayBlock extends Block implements IBE<RedstoneRelayBlockEntity>, IWrenchable, TransformableBlock {
+public class RedstoneRelayBlock extends Block implements IBE<RedstoneRelayBlockEntity>, IWrenchable, TransformableBlock, ConnectableRedstoneBlock {
 
 	public static final BooleanProperty VERTICAL = BooleanProperty.create("vertical");
 	public static final DirectionProperty HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -254,11 +251,6 @@ public class RedstoneRelayBlock extends Block implements IBE<RedstoneRelayBlockE
 	}
 
 	@Override
-	public BlockState rotate(BlockState state, LevelAccessor world, BlockPos pos, Rotation direction) {
-		return rotate(state, direction);
-	}
-
-	@Override
 	public BlockState mirror(BlockState state, Mirror mirror) {
 		return fromRotation(state, mirror.mirror(state.getValue(HORIZONTAL_FACING)));
 	}
@@ -276,20 +268,5 @@ public class RedstoneRelayBlock extends Block implements IBE<RedstoneRelayBlockE
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
 		return CABlockEntities.REDSTONE_RELAY.create(pos, state);
-	}
-
-	public static void makeBlockState(DataGenContext<Block, RedstoneRelayBlock> ctx, RegistrateBlockstateProvider provider) {
-		BlockModelProvider models = provider.models();
-		String basePath = "block/redstone_relay/";
-		ModelFile.ExistingModelFile onModel = models.getExistingFile(ResourceLocation.fromNamespaceAndPath(CreateAddition.MODID, basePath + "redstone_relay_on"));
-		ModelFile.ExistingModelFile offModel = models.getExistingFile(ResourceLocation.fromNamespaceAndPath(CreateAddition.MODID, basePath + "redstone_relay_off"));
-		VariantBlockStateBuilder builder = provider.getVariantBuilder(ctx.get());
-		builder.forAllStatesExcept(state -> ConfiguredModel.builder()
-				.modelFile(state.getValue(POWERED) ? onModel : offModel)
-				.rotationX(state.getValue(VERTICAL) ? 90 : 0)
-				.rotationY(((int) state.getValue(BlockStateProperties.HORIZONTAL_FACING).toYRot() + (state.getValue(VERTICAL) ? 0: 90)) % 360)
-				.build(),
-				NodeRotation.ROTATION
-		);
 	}
 }

@@ -7,7 +7,6 @@ import com.mrh0.createaddition.energy.IWireNode;
 import com.mrh0.createaddition.energy.WireType;
 import com.mrh0.createaddition.event.ClientEventHandler;
 import com.mrh0.createaddition.index.CAPartials;
-import com.mrh0.createaddition.compat.sable.SableUtil;
 import com.mrh0.createaddition.util.ClientMinecraftWrapper;
 import com.mrh0.createaddition.util.Util;
 import net.createmod.catnip.render.CachedBuffers;
@@ -36,14 +35,13 @@ public class WireNodeRenderer<T extends BlockEntity> implements BlockEntityRende
 	private static final float HANG = 0.5f;
 	private float time = 0f;
 
-	// The wires drawn here reach far past the connector block, so cull by the wires rather than the block.
+	// The wires drawn here reach far past the connector block.
 	@Override
 	public boolean shouldRenderOffScreen(T be) {
 		return true;
 	}
 
-	@Override
-	public AABB getRenderBoundingBox(T be) {
+	private AABB getRenderBoundingBox(T be) {
 		IWireNode te = (IWireNode) be;
 		BlockPos pos = be.getBlockPos();
 		int minX = pos.getX(), minY = pos.getY(), minZ = pos.getZ();
@@ -84,11 +82,6 @@ public class WireNodeRenderer<T extends BlockEntity> implements BlockEntityRende
 		if (level == null) return;
 
 		time += partialTicks;
-
-		if (com.mrh0.createaddition.CreateAddition.SABLE_ACTIVE) {
-			renderSubLevelAware(te, be, level, partialTicks, stack, bufferIn);
-			return;
-		}
 
 		for (int i = 0; i < te.getNodeCount(); i++) {
 			if (!te.hasConnection(i)) continue;
@@ -165,81 +158,6 @@ public class WireNodeRenderer<T extends BlockEntity> implements BlockEntityRende
 			stack.popPose();
 		}
 	}
-
-	private void renderSubLevelAware(IWireNode te, BlockEntity be, Level level,
-			float partialTicks, PoseStack stack, MultiBufferSource bufferIn) {
-		Vec3 localOrigin = Vec3.atLowerCornerOf(te.getPos());
-		Vec3 grav = SableUtil.localDown(level, te.getPos(), partialTicks);
-		float gdx = (float) grav.x, gdy = (float) grav.y, gdz = (float) grav.z;
-
-		for (int i = 0; i < te.getNodeCount(); i++) {
-			if (!te.hasConnection(i)) continue;
-
-			IWireNode remoteNode = te.getWireNode(i);
-			BlockPos remotePos = te.getNodePos(i);
-			WireType wireType = te.getNodeType(i);
-			if (remotePos == null || wireType == null) continue;
-
-			int otherIdx = te.getOtherNodeIndex(i);
-			// Without the other end loaded client-side only this end draws the wire, aimed at the other block's centre.
-			if (remoteNode != null && !shouldRenderConnection(te, i, remoteNode, otherIdx, level)) continue;
-			Vec3 remoteOffset = remoteNode != null ? remoteNode.getNodeOffset(otherIdx) : Vec3.ZERO;
-
-			Vec3 localNodePos = Vec3.atCenterOf(te.getPos()).add(te.getNodeOffset(i));
-			Vec3 remoteNodePos = SableUtil
-					.nodeWireOffsetRelativeTo(level, te.getPos(), remotePos,
-							remoteOffset, partialTicks);
-
-			Vec3 translateTo = remoteNodePos.subtract(localOrigin);
-			Vec3 wireDir = localNodePos.subtract(remoteNodePos);
-			float dis = (float) localNodePos.distanceTo(remoteNodePos);
-
-			stack.pushPose();
-			stack.translate(translateTo.x, translateTo.y, translateTo.z);
-			wireRender(be, remotePos, stack, bufferIn,
-					(float) wireDir.x, (float) wireDir.y, (float) wireDir.z,
-					wireType, dis, gdx, gdy, gdz);
-			stack.popPose();
-		}
-
-		if (ClientEventHandler.clientRenderHeldWire) {
-			LocalPlayer player = ClientMinecraftWrapper.getPlayer();
-			if (player == null) return;
-			Util.Triple<BlockPos, Integer, WireType> wireNode = Util.getWireNodeOfSpools(player.getInventory().getSelected());
-			if (wireNode == null) return;
-			if (!wireNode.a.equals(te.getPos())) return;
-
-			int nodeIndex = wireNode.b;
-			Vec3 localNodePos = Vec3.atCenterOf(te.getPos()).add(te.getNodeOffset(nodeIndex));
-			Vec3 projectedPlayer = SableUtil
-					.transformRelativeTo(level, te.getPos(),
-							player.getPosition(partialTicks).add(0.5, 0.5, 0.5), partialTicks);
-
-			Vec3 translateTo = projectedPlayer.subtract(localOrigin);
-			Vec3 wireDir = localNodePos.subtract(projectedPlayer);
-			float dis = (float) localNodePos.distanceTo(projectedPlayer);
-
-			stack.pushPose();
-			stack.translate(translateTo.x, translateTo.y, translateTo.z);
-			wireRender(be, player.blockPosition(), stack, bufferIn,
-					(float) wireDir.x, (float) wireDir.y, (float) wireDir.z,
-					wireNode.c, dis, gdx, gdy, gdz);
-			stack.popPose();
-		}
-	}
-
-	private static boolean shouldRenderConnection(IWireNode node, int nodeIdx, IWireNode remoteNode, int remoteIdx, Level level) {
-		if (remoteNode instanceof BlockEntity remoteEntity) {
-			Level remoteLevel = remoteEntity.getLevel();
-			if (remoteLevel != null && remoteLevel != level) return true;
-		}
-		int cmp = node.getPos().compareTo(remoteNode.getPos());
-		if (cmp != 0) return cmp < 0;
-		if (nodeIdx != remoteIdx) return nodeIdx < remoteIdx;
-		return System.identityHashCode(node) < System.identityHashCode(remoteNode);
-	}
-
-
 
 	private static float divf(int a, int b) {
 		return (float) a / (float) b;

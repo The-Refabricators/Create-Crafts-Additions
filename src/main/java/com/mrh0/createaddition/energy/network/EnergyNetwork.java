@@ -94,6 +94,12 @@ public class EnergyNetwork {
 		return r;
 	}
 
+	/** Gives back energy that was pulled but not accepted by its target. */
+	public void refund(int energy) {
+		outBuff += energy;
+		pulled -= energy;
+	}
+
 	public int pull(int max) {
 		return pull(max, false);
 	}

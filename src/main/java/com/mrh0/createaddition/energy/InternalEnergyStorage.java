@@ -1,10 +1,6 @@
 package com.mrh0.createaddition.energy;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.level.Level;
-import dev.xhyrom.graft.capability.Capabilities;
 import dev.xhyrom.graft.energy.EnergyStorage;
 import dev.xhyrom.graft.energy.IEnergyStorage;
 
@@ -77,12 +73,13 @@ public class InternalEnergyStorage extends EnergyStorage {
     	this.capacity = capacity;
     }
     
-    @Deprecated
-    public void outputToSide(Level level, BlockPos pos, Direction side, int max) {
-		IEnergyStorage ies = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, side.getOpposite());
-		if(ies == null) return;
-		int ext = this.extractEnergy(max, false);
-		this.receiveEnergy(ext - ies.receiveEnergy(ext, false), false);
+    /** Moves up to {@code max} into the target and returns how much it took. What it refuses stays here. */
+    public int transferTo(IEnergyStorage target, int max) {
+    	int offered = extractEnergy(max, true);
+    	if (offered <= 0) return 0;
+    	int accepted = target.receiveEnergy(offered, false);
+    	energy -= accepted;
+    	return accepted;
     }
     
     @Override

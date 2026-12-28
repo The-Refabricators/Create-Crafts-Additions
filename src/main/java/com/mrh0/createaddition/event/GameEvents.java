@@ -2,12 +2,14 @@ package com.mrh0.createaddition.event;
 
 import com.mrh0.createaddition.blocks.liquid_blaze_burner.LiquidBlazeBurnerBlock;
 import com.mrh0.createaddition.blocks.portable_energy_interface.PortableEnergyManager;
+import com.mrh0.createaddition.energy.IWireNode;
 import com.mrh0.createaddition.energy.network.WireGraph;
 import com.mrh0.createaddition.index.CABlocks;
 import com.mrh0.createaddition.index.CAItems;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
@@ -27,6 +29,9 @@ public class GameEvents {
 		// Ticked with the server instead of a level because some contraptions can switch levels.
 		ServerTickEvents.START_SERVER_TICK.register(server -> PortableEnergyManager.tick());
 		ServerChunkEvents.CHUNK_LOAD.register(WireGraph::chunkLoaded);
+		ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((be, level) -> {
+			if (be instanceof IWireNode node) WireGraph.nodeLoaded(level, node);
+		});
 		ServerWorldEvents.UNLOAD.register((server, level) -> WireGraph.levelUnloaded(level));
 		UseBlockCallback.EVENT.register(GameEvents::convertBlazeBurner);
 	}

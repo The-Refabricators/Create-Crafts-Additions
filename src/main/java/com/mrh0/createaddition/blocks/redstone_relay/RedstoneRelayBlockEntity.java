@@ -236,7 +236,7 @@ public class RedstoneRelayBlockEntity extends SmartBlockEntity implements IWireN
 			}
 		}
 
-		// Only when already in the level (e.g. /data); on chunk load the level isn't set yet and onLoad registers instead.
+		// Only when already in the level (e.g. /data); on chunk load the level isn't set yet and GameEvents registers it instead.
 		if (!clientPacket) WireGraph.nodeChanged(level, this);
 	}
 
@@ -311,12 +311,6 @@ public class RedstoneRelayBlockEntity extends SmartBlockEntity implements IWireN
 	public void setBlockState(BlockState state) {
 		super.setBlockState(state);
 		WireGraph.nodeChanged(level, this);
-	}
-
-	@Override
-	public void onLoad() {
-		super.onLoad();
-		WireGraph.nodeLoaded(level, this);
 	}
 
 	// Chunk unloaded or block removed.

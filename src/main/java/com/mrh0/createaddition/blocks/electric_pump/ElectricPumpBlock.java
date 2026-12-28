@@ -1,5 +1,6 @@
 package com.mrh0.createaddition.blocks.electric_pump;
 
+import io.github.fabricators_of_create.porting_lib.block.ConnectableRedstoneBlock;
 import com.mrh0.createaddition.index.CABlockEntities;
 import com.mrh0.createaddition.shapes.CAShapes;
 import com.simibubi.create.content.fluids.pump.PumpBlock;
@@ -25,7 +26,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public class ElectricPumpBlock extends PumpBlock {
+public class ElectricPumpBlock extends PumpBlock implements ConnectableRedstoneBlock {
 
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 

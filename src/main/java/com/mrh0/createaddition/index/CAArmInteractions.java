@@ -4,12 +4,14 @@ import com.mrh0.createaddition.CreateAddition;
 import com.mrh0.createaddition.blocks.liquid_blaze_burner.LiquidBlazeBurnerBlock;
 import com.simibubi.create.api.registry.CreateBuiltInRegistries;
 import com.simibubi.create.content.kinetics.mechanicalArm.AllArmInteractionPointTypes;
-import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointType;
+import io.github.fabricators_of_create.porting_lib.transfer.callbacks.TransactionSuccessCallback;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -48,17 +50,21 @@ public class CAArmInteractions {
         }
 
         @Override
-        public ItemStack insert(ArmBlockEntity armBlockEntity, ItemStack stack, boolean simulate) {
+        public ItemStack insert(ItemStack stack, TransactionContext ctx) {
             ItemStack input = stack.copy();
-            InteractionResultHolder<ItemStack> res =
-                    LiquidBlazeBurnerBlock.tryInsert(cachedState, level, pos, input, false, false, simulate);
-            ItemStack remainder = res.getObject();
-            if (input.isEmpty()) {
-                return remainder;
-            } else {
-                if (!simulate) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), remainder);
-                return input;
-            }
+            InteractionResultHolder<ItemStack> result =
+                    LiquidBlazeBurnerBlock.tryInsert(cachedState, level, pos, input, false, false, true);
+            ItemStack remainder = result.getObject();
+            if (result.getResult() != InteractionResult.SUCCESS) return input;
+
+            // Fuel only burns once the arm really drops the item off.
+            ItemStack offered = stack.copy();
+            boolean dropRemainder = !input.isEmpty();
+            new TransactionSuccessCallback(ctx, () -> {
+                LiquidBlazeBurnerBlock.tryInsert(cachedState, level, pos, offered, false, false, false);
+                if (dropRemainder) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), remainder);
+            });
+            return dropRemainder ? input : remainder;
         }
 
     }

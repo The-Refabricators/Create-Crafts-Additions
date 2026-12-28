@@ -2,7 +2,7 @@ package com.mrh0.createaddition.blocks.modular_accumulator;
 
 import com.mrh0.createaddition.index.CABlockEntities;
 import com.simibubi.create.content.equipment.symmetryWand.SymmetryWandItem;
-
+import io.github.fabricators_of_create.porting_lib.entity.ext.EntityExt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -103,9 +103,9 @@ public class ModularAccumulatorBlockItem extends BlockItem {
 				BlockState blockState = world.getBlockState(offsetPos);
 				if (ModularAccumulatorBlock.isAccumulator(blockState)) continue;
 				BlockPlaceContext context = BlockPlaceContext.at(ctx, offsetPos, face);
-				player.getPersistentData().putBoolean("SilenceTankSound", true);
+				((EntityExt) player).getCustomData().putBoolean("SilenceTankSound", true);
 				super.place(context);
-				player.getPersistentData().remove("SilenceTankSound");
+				((EntityExt) player).getCustomData().remove("SilenceTankSound");
 			}
 		}
 	}

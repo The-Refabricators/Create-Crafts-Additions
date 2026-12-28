@@ -6,23 +6,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import dev.xhyrom.graft.capability.Capabilities;
-import dev.xhyrom.graft.energy.IEnergyStorage;
-
-import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.List;
 
 public abstract class AbstractElectricBlockEntity extends SmartBlockEntity {
 
 	protected final InternalEnergyStorage localEnergy;
-
-	private final EnumSet<Direction> invalidSides = EnumSet.allOf(Direction.class);
-	private final EnumMap<Direction, BlockCapabilityCache<IEnergyStorage, Direction>> escacheMap = new EnumMap<>(Direction.class);
 
 	public AbstractElectricBlockEntity(BlockEntityType<?> tileEntityTypeIn, BlockPos pos, BlockState state) {
 		super(tileEntityTypeIn, pos, state);
@@ -47,58 +37,9 @@ public abstract class AbstractElectricBlockEntity extends SmartBlockEntity {
 	}
 
 	@Override
-	public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
-		super.writeSafe(tag, registries);
+	protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+		super.write(tag, registries, clientPacket);
 		localEnergy.write(tag);
 	}
 
-	@Deprecated
-	public void outputTick(int max) {
-		for(Direction side : Direction.values()) {
-			if(!isEnergyOutput(side))
-				continue;
-			localEnergy.outputToSide(level, worldPosition, side, max);
-		}
-	}
-
-	@Override
-	public void tick() {
-		super.tick();
-		if(!invalidSides.isEmpty()) {
-			invalidSides.forEach(this::updateCache);
-			invalidSides.clear();
-		}
-	}
-
-	public void updateCache(Direction side) {
-		if (level == null) return;
-		if (level.isClientSide()) return;
-		if (!level.isLoaded(worldPosition.relative(side))) {
-			escacheMap.put(side, null);
-			return;
-		}
-		/*
-		BlockEntity te = level.getBlockEntity(worldPosition.relative(side));
-		if(te == null) {
-			setCache(side, LazyOptional.empty());
-			return;
-		}
-		LazyOptional<IEnergyStorage> le = te.getCapability(ForgeCapabilities.ENERGY, side.getOpposite());
-		if(ignoreCapSide() && !le.isPresent()) le = te.getCapability(ForgeCapabilities.ENERGY);
-		// Make sure the side isn't already cached.
-		if (le.equals(getCachedEnergy(side))) return;
-		setCache(side, le);
-		le.addListener((es) -> invalidCache(side));
-		*/
-
-		var cache = BlockCapabilityCache.create(
-				Capabilities.EnergyStorage.BLOCK, // capability to cache
-				(ServerLevel) level, // level
-				getBlockPos().relative(side),
-				side.getOpposite(),
-				() -> !this.isRemoved(), // validity check (because the cache might outlive the object it belongs to)
-				() -> { invalidSides.add(side); } // invalidation listener
-		);
-		escacheMap.put(side, cache);
-	}
 }

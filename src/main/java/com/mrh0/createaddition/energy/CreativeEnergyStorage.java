@@ -1,9 +1,5 @@
 package com.mrh0.createaddition.energy;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import dev.xhyrom.graft.energy.IEnergyStorage;
 
 public class CreativeEnergyStorage implements IEnergyStorage {
@@ -37,15 +33,4 @@ public class CreativeEnergyStorage implements IEnergyStorage {
 	public boolean canReceive() {
 		return false;
 	}
-
-	/*
-	public void outputToSide(Level world, BlockPos pos, Direction side) {
-    	BlockEntity te = world.getBlockEntity(pos.relative(side));
-		if(te == null) return;
-		LazyOptional<IEnergyStorage> opt = te.getCapability(ForgeCapabilities.ENERGY, side.getOpposite());
-		IEnergyStorage ies = opt.orElse(null);
-		if(ies == null) return;
-		ies.receiveEnergy(Integer.MAX_VALUE, false);
-    }
-    */
 }

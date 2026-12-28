@@ -3,6 +3,7 @@ package com.mrh0.createaddition.blocks.modular_accumulator;
 import com.mrh0.createaddition.CreateAddition;
 import com.mrh0.createaddition.config.CommonConfig;
 import com.mrh0.createaddition.debug.IDebugDrawer;
+import com.mrh0.createaddition.energy.EnergyAccess;
 import com.mrh0.createaddition.energy.IMultiTileEnergyContainer;
 import com.mrh0.createaddition.energy.InternalEnergyStorage;
 import com.mrh0.createaddition.index.CABlockEntities;
@@ -28,7 +29,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -36,17 +36,15 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import dev.xhyrom.graft.capability.Capabilities;
 import dev.xhyrom.graft.capability.RegisterCapabilitiesEvent;
 import dev.xhyrom.graft.energy.IEnergyStorage;
 
 import javax.annotation.Nullable;
-import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.List;
 
 public class ModularAccumulatorBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, IMultiTileEnergyContainer, IObserveBlockEntity, IDebugDrawer, ThresholdSwitchObservable {
+	protected InternalEnergyStorage energyStorage;
 	protected InternalEnergyStorage energyCapability;
 	protected BlockPos controller;
 	protected BlockPos lastKnownPos;
@@ -59,13 +57,12 @@ public class ModularAccumulatorBlockEntity extends SmartBlockEntity implements I
 	protected int syncCooldown;
 	protected boolean queuedSync;
 
-	private final EnumSet<Direction> invalidSides = EnumSet.allOf(Direction.class);
-	private final EnumMap<Direction, BlockCapabilityCache<IEnergyStorage, Direction>> cache = new EnumMap<>(Direction.class);
 	// protected LazyOptional<ModularAccumulatorPeripheral> peripheral;
 
 	public ModularAccumulatorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
-		energyCapability = createEnergyStorage();
+		energyStorage = createEnergyStorage();
+		energyCapability = energyStorage;
 		updateConnectivity = false;
 		height = 1;
 		width = 1;
@@ -94,21 +91,6 @@ public class ModularAccumulatorBlockEntity extends SmartBlockEntity implements I
 		return new InternalEnergyStorage(getCapacityMultiplier(), CommonConfig.ACCUMULATOR_MAX_INPUT.get(), CommonConfig.ACCUMULATOR_MAX_OUTPUT.get());
 	}
 
-	public void updateCache() {
-		if (level == null) return;
-		if (level.isClientSide()) return;
-		for (Direction side : Direction.values()) {
-			cache.put(side, BlockCapabilityCache.create(
-					Capabilities.EnergyStorage.BLOCK,
-					(ServerLevel) level,
-					getBlockPos().relative(side),
-					side.getOpposite(),
-					() -> !this.isRemoved(),
-					() -> invalidSides.add(side)
-			));
-		}
-	}
-
 	protected void updateConnectivity() {
 		updateConnectivity = false;
 		if (level == null) return;
@@ -125,11 +107,6 @@ public class ModularAccumulatorBlockEntity extends SmartBlockEntity implements I
 	@Override
 	public void tick() {
 		super.tick();
-		if(!invalidSides.isEmpty()) {
-			updateCache();
-			invalidSides.clear();
-		}
-
 		tickOutput();
 
 		if (syncCooldown > 0) {
@@ -153,8 +130,8 @@ public class ModularAccumulatorBlockEntity extends SmartBlockEntity implements I
 		// Tick Logic:
 		if (!isController()) return;
 
-		if(Math.abs(lastEnergy - energyCapability.getEnergyStored()) > 256) {
-			lastEnergy = energyCapability.getEnergyStored();
+		if(Math.abs(lastEnergy - energyStorage.getEnergyStored()) > 256) {
+			lastEnergy = energyStorage.getEnergyStored();
 			onEnergyChanged();
 		}
 
@@ -178,15 +155,8 @@ public class ModularAccumulatorBlockEntity extends SmartBlockEntity implements I
 	}
 
 	public void tickOutputSide(Direction side) {
-		if (level == null) return;
-		if (!level.isLoaded(getBlockPos())) return;
-		if (!level.isLoaded(getBlockPos().relative(side))) return;
-		var sideCache = cache.get(side);
-		if (sideCache == null) return;
-		IEnergyStorage ies = sideCache.getCapability();
-		if(ies == null) return;
-		int ext = getControllerBE().energyCapability.extractEnergy(ies.receiveEnergy(CommonConfig.ACCUMULATOR_MAX_OUTPUT.get(), true), false);
-		int rec = ies.receiveEnergy(ext, false);
+		IEnergyStorage ies = EnergyAccess.neighbour(level, getBlockPos(), side);
+		if(ies != null) getControllerBE().energyStorage.transferTo(ies, CommonConfig.ACCUMULATOR_MAX_OUTPUT.get());
 	}
 
 	public void tickAudio() {
@@ -261,9 +231,9 @@ public class ModularAccumulatorBlockEntity extends SmartBlockEntity implements I
 	}
 
 	public void applySize(int blocks) {
-		energyCapability.setCapacity(blocks * getCapacityMultiplier());
-		int overflow = energyCapability.getEnergyStored() - energyCapability.getMaxEnergyStored();
-		if (overflow > 0) energyCapability.extractEnergy(overflow, false);
+		energyStorage.setCapacity(blocks * getCapacityMultiplier());
+		int overflow = energyStorage.getEnergyStored() - energyStorage.getMaxEnergyStored();
+		if (overflow > 0) energyStorage.extractEnergy(overflow, false);
 	}
 
 	public void removeController(boolean keepEnergy) {
@@ -320,11 +290,10 @@ public class ModularAccumulatorBlockEntity extends SmartBlockEntity implements I
 
 	void refreshCapability() {
 		energyCapability = handlerForCapability();
-		invalidateCapabilities();
 	}
 
 	private InternalEnergyStorage handlerForCapability() {
-		if (isController()) return energyCapability;
+		if (isController()) return energyStorage;
 		ModularAccumulatorBlockEntity controllerBE = getControllerBE();
 		if (controllerBE != null && controllerBE != this) {
 			return controllerBE.handlerForCapability();
@@ -362,9 +331,9 @@ public class ModularAccumulatorBlockEntity extends SmartBlockEntity implements I
 		if (isController()) {
 			width = tag.getInt("Size");
 			height = tag.getInt("Height");
-			energyCapability.setCapacity(getTotalAccumulatorSize() * getCapacityMultiplier());
-			energyCapability.read(tag.getCompound("EnergyContent"));
-			if (energyCapability.getSpace() < 0) energyCapability.extractEnergy(-energyCapability.getSpace(), true);
+			energyStorage.setCapacity(getTotalAccumulatorSize() * getCapacityMultiplier());
+			energyStorage.read(tag.getCompound("EnergyContent"));
+			if (energyStorage.getSpace() < 0) energyStorage.extractEnergy(-energyStorage.getSpace(), true);
 		}
 
 		updateCapability = true;
@@ -374,7 +343,7 @@ public class ModularAccumulatorBlockEntity extends SmartBlockEntity implements I
 		boolean changeOfController = controllerBefore == null ? controller != null : !controllerBefore.equals(controller);
 		if (changeOfController || prevSize != width || prevHeight != height) {
 			if (hasLevel()) level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 16);
-			if (isController()) energyCapability.setCapacity(getCapacityMultiplier() * getTotalAccumulatorSize());
+			if (isController()) energyStorage.setCapacity(getCapacityMultiplier() * getTotalAccumulatorSize());
 			invalidateRenderBoundingBox();
 		}
 
@@ -382,7 +351,7 @@ public class ModularAccumulatorBlockEntity extends SmartBlockEntity implements I
 	}
 
 	public float getFillState() {
-		return (float) energyCapability.getEnergyStored() / energyCapability.getMaxEnergyStored();
+		return (float) energyStorage.getEnergyStored() / energyStorage.getMaxEnergyStored();
 	}
 
 	@Override
@@ -391,7 +360,7 @@ public class ModularAccumulatorBlockEntity extends SmartBlockEntity implements I
 		if (lastKnownPos != null) tag.put("LastKnownPos", NbtUtils.writeBlockPos(lastKnownPos));
 		if (!isController()) tag.put("Controller", NbtUtils.writeBlockPos(controller));
 		if (isController()) {
-			tag.put("EnergyContent", energyCapability.write(new CompoundTag()));
+			tag.put("EnergyContent", energyStorage.write(new CompoundTag()));
 			// Used by contraptions.
 			tag.putInt("EnergyCapacity", getTotalAccumulatorSize() * getCapacityMultiplier());
 			tag.putInt("Size", width);
@@ -523,7 +492,7 @@ public class ModularAccumulatorBlockEntity extends SmartBlockEntity implements I
 	}
 
 	public InternalEnergyStorage getEnergy() {
-		return energyCapability;
+		return energyStorage;
 	}
 
 	@Override

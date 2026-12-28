@@ -36,19 +36,19 @@ public class CASoundScapes {
 	}
 
 	private static CASoundScape dynamo(float pitch, AmbienceGroup group) {
-		return new CASoundScape(pitch, group).continuous(CASounds.ELECTRIC_MOTOR_BUZZ.get(), 0.75f, 1f);
+		return new CASoundScape(pitch, group).continuous(CASounds.ELECTRIC_MOTOR_BUZZ, 0.75f, 1f);
 	}
 
 //	private static CASoundScape tesla(float pitch, AmbienceGroup group) {
-//		return new CASoundScape(pitch, group).continuous(CASounds.TESLA_COIL.get(), 1f, 1f);
+//		return new CASoundScape(pitch, group).continuous(CASounds.TESLA_COIL, 1f, 1f);
 //	}
 
 	private static CASoundScape tesla(float pitch, AmbienceGroup group) {
-		return new CASoundScape(pitch, group).continuous(CASounds.ELECTRIC_CHARGE.get(), 1f, 1f);
+		return new CASoundScape(pitch, group).continuous(CASounds.ELECTRIC_CHARGE, 1f, 1f);
 	}
 
 	private static CASoundScape charge(float pitch, AmbienceGroup group) {
-		return new CASoundScape(pitch, group).continuous(CASounds.ELECTRIC_CHARGE.get(), 0.2f, 1f);
+		return new CASoundScape(pitch, group).continuous(CASounds.ELECTRIC_CHARGE, 0.2f, 1f);
 	}
 
 	public enum PitchGroup {
@@ -60,7 +60,6 @@ public class CASoundScapes {
 
 	public static void play(AmbienceGroup group, BlockPos pos, float pitch) {
 		if (!AllConfigs.client().enableAmbientSounds.get()) return;
-		if(!CASounds.ELECTRIC_MOTOR_BUZZ.isBound() || !CASounds.ELECTRIC_CHARGE.isBound()) return;
 
 		if (!outOfRange(pos)) addSound(group, pos, pitch);
 	}
