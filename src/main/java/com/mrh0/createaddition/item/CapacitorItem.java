@@ -13,9 +13,9 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 
 import java.util.List;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import dev.xhyrom.graft.capability.Capabilities;
+import dev.xhyrom.graft.capability.RegisterCapabilitiesEvent;
+import dev.xhyrom.graft.energy.IEnergyStorage;
 
 public class CapacitorItem extends Item {
     private static final String ENERGY_KEY = "energy";

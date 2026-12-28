@@ -37,9 +37,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import dev.xhyrom.graft.capability.Capabilities;
+import dev.xhyrom.graft.capability.RegisterCapabilitiesEvent;
+import dev.xhyrom.graft.energy.IEnergyStorage;
 
 import javax.annotation.Nullable;
 import java.util.EnumMap;

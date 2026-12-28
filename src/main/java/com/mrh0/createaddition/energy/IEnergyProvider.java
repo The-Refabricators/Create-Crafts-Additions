@@ -1,7 +1,7 @@
 package com.mrh0.createaddition.energy;
 
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import dev.xhyrom.graft.energy.IEnergyStorage;
 
 import javax.annotation.Nullable;
 

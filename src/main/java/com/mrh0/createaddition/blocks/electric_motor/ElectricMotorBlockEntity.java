@@ -26,9 +26,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import dev.xhyrom.graft.capability.Capabilities;
+import dev.xhyrom.graft.capability.RegisterCapabilitiesEvent;
+import dev.xhyrom.graft.energy.IEnergyStorage;
 
 public class ElectricMotorBlockEntity extends GeneratingKineticBlockEntity {
 	protected float motorSpeed;

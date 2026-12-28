@@ -28,12 +28,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import dev.xhyrom.graft.capability.Capabilities;
+import dev.xhyrom.graft.capability.RegisterCapabilitiesEvent;
+import dev.xhyrom.graft.energy.IEnergyStorage;
 
 import javax.annotation.Nullable;
 
@@ -118,7 +118,7 @@ public class AlternatorBlockEntity extends KineticBlockEntity implements IEnergy
 		}
 	}
 
-	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	@Override
 	public void tickAudio() {
 		super.tickAudio();

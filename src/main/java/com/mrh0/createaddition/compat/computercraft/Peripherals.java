@@ -7,46 +7,17 @@ import com.mrh0.createaddition.blocks.redstone_relay.RedstoneRelayBlockEntity;
 
 import com.mrh0.createaddition.blocks.electric_motor.ElectricMotorBlockEntity;
 import com.mrh0.createaddition.index.CABlockEntities;
-import dan200.computercraft.api.peripheral.PeripheralCapability;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import dan200.computercraft.api.peripheral.PeripheralLookup;
 
 public class Peripherals {
-	public static void registerPeripheralCapabilities(RegisterCapabilitiesEvent event) {
-		event.registerBlockEntity(
-				PeripheralCapability.get(),
-				CABlockEntities.ELECTRIC_MOTOR.get(),
-				(be, dir) -> createElectricMotorPeripheral(be)
-		);
-
-		event.registerBlockEntity(
-				PeripheralCapability.get(),
-				CABlockEntities.PORTABLE_ENERGY_INTERFACE.get(),
-				(be, dir) -> createPortableEnergyInterfacePeripheral(be)
-		);
-
-		event.registerBlockEntity(
-				PeripheralCapability.get(),
-				CABlockEntities.MODULAR_ACCUMULATOR.get(),
-				(be, dir) -> createModularAccumulatorPeripheral(be)
-		);
-
-		event.registerBlockEntity(
-				PeripheralCapability.get(),
-				CABlockEntities.REDSTONE_RELAY.get(),
-				(be, dir) -> createRedstoneRelayPeripheral(be)
-		);
-
-		event.registerBlockEntity(
-				PeripheralCapability.get(),
-				CABlockEntities.DIGITAL_ADAPTER.get(),
-				(be, dir) -> createDigitalAdapterPeripheral(be)
-		);
-
-		event.registerBlockEntity(
-				PeripheralCapability.get(),
-				CABlockEntities.SERVO_MOTOR.get(),
-				(be, dir) -> new ServoMotorPeripheral(be)
-		);
+	public static void register() {
+		var lookup = PeripheralLookup.get();
+		lookup.registerForBlockEntity((be, side) -> createElectricMotorPeripheral(be), CABlockEntities.ELECTRIC_MOTOR.get());
+		lookup.registerForBlockEntity((be, side) -> createPortableEnergyInterfacePeripheral(be), CABlockEntities.PORTABLE_ENERGY_INTERFACE.get());
+		lookup.registerForBlockEntity((be, side) -> createModularAccumulatorPeripheral(be), CABlockEntities.MODULAR_ACCUMULATOR.get());
+		lookup.registerForBlockEntity((be, side) -> createRedstoneRelayPeripheral(be), CABlockEntities.REDSTONE_RELAY.get());
+		lookup.registerForBlockEntity((be, side) -> createDigitalAdapterPeripheral(be), CABlockEntities.DIGITAL_ADAPTER.get());
+		lookup.registerForBlockEntity((be, side) -> new ServoMotorPeripheral(be), CABlockEntities.SERVO_MOTOR.get());
 	}
 	
 	public static ElectricMotorPeripheral createElectricMotorPeripheral(ElectricMotorBlockEntity te) {

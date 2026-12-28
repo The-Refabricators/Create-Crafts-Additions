@@ -16,9 +16,8 @@ import com.mrh0.createaddition.blocks.portable_energy_interface.PortableEnergyIn
 import com.mrh0.createaddition.blocks.rolling_mill.RollingMillBlockEntity;
 import com.mrh0.createaddition.blocks.tesla_coil.TeslaCoilBlockEntity;
 import com.mrh0.createaddition.compat.computercraft.Peripherals;
-import com.mrh0.createaddition.compat.simulated.SIMCapabilities;
 
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import dev.xhyrom.graft.capability.RegisterCapabilitiesEvent;
 
 public class CACapabilities {
     public static void register(RegisterCapabilitiesEvent event) {
@@ -38,11 +37,7 @@ public class CACapabilities {
         CapacitorItem.registerCapabilities(event);
 
         if(CreateAddition.CC_ACTIVE) {
-            Peripherals.registerPeripheralCapabilities(event);
-        }
-
-        if(CreateAddition.SIM_ACTIVE) {
-            SIMCapabilities.registerBECapabilities(event);
+            Peripherals.register();
         }
     }
 }

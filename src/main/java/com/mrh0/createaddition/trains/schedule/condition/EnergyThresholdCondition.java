@@ -19,9 +19,9 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import dev.xhyrom.graft.energy.IEnergyStorage;
 
 public class EnergyThresholdCondition extends CargoThresholdCondition {
     @Override
@@ -83,7 +83,7 @@ public class EnergyThresholdCondition extends CargoThresholdCondition {
 
     // This needs to be redone OnlyIn is never recommended
     @Override
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public void initConfigurationWidgets(ModularGuiLineBuilder builder) {
         super.initConfigurationWidgets(builder);
         builder.addSelectionScrollInput(71, 50, (i, l) -> {

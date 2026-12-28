@@ -1,16 +1,7 @@
 package com.mrh0.createaddition.config;
 
-import com.electronwill.nightconfig.core.file.CommentedFileConfig;
-import com.electronwill.nightconfig.core.io.WritingMode;
-
-import com.mrh0.createaddition.CreateAddition;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.config.ModConfigEvent;
-import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-@EventBusSubscriber(modid = CreateAddition.MODID,bus = EventBusSubscriber.Bus.MOD)
 public class CommonConfig {
 	public static final String CATAGORY_GENERAL = "general";
 	public static final String CATAGORY_ELECTRIC_MOTOR = "electric_motor";
@@ -23,7 +14,6 @@ public class CommonConfig {
 	public static final String CATAGORY_TESLA_COIL = "tesla_coil";
 	public static final String CATEGORY_LIQUID_BLAZE_BURNER = "liquid_blaze_burner";
 	public static final String CATAGORY_MISC = "misc";
-	public static final String CATAGORY_COMPATIBILITY = "compatibility";
 
 	private static final ModConfigSpec.Builder COMMON_BUILDER = new ModConfigSpec.Builder();
 
@@ -98,7 +88,6 @@ public class CommonConfig {
 	public static ModConfigSpec.IntValue DIAMOND_GRIT_SANDPAPER_USES;
 	public static ModConfigSpec.DoubleValue BARBED_WIRE_DAMAGE;
 
-	public static ModConfigSpec.IntValue DOCKING_CONNECTOR_CAPACITY;
 
 
 	static {
@@ -290,28 +279,6 @@ public class CommonConfig {
 
 		COMMON_BUILDER.pop();
 
-		COMMON_BUILDER.comment("Compatibility").push(CATAGORY_COMPATIBILITY);
-		DOCKING_CONNECTOR_CAPACITY = COMMON_BUILDER.comment("Energy capacity of the Docking Connector (Aeronautics/Simulated).")
-				.defineInRange("docking_connector_capacity", 80000, 1, Integer.MAX_VALUE);
-		COMMON_BUILDER.pop();
-
 		COMMON_CONFIG = COMMON_BUILDER.build();
 	}
-
-	// What does this do? Just Load? If yes why not use onLoad event
-	public static void loadConfig(ModConfigSpec spec, java.nio.file.Path path) {
-		final CommentedFileConfig configData = CommentedFileConfig.builder(path)
-			.sync()
-			.autosave()
-			.writingMode(WritingMode.REPLACE)
-			.build();
-		configData.load();
-		spec.correct(configData);
-	}
-
-	@SubscribeEvent
-	public static void onLoad(ModConfigEvent.Loading event) {
-		CommonConfig.loadConfig(CommonConfig.COMMON_CONFIG, FMLPaths.CONFIGDIR.get().resolve("createaddition-common.toml"));
-	}
-
 }
