@@ -22,7 +22,7 @@ import com.simibubi.create.content.fluids.tank.FluidTankBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.fluid.SmartFluidTank;
+import com.simibubi.create.infrastructure.fabric.transfer.TransferUtil;
 
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.math.AngleHelper;
@@ -52,10 +52,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import dev.xhyrom.graft.capability.Capabilities;
 import dev.xhyrom.graft.capability.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.fluids.FluidActionResult;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import dev.xhyrom.graft.fluid.FluidActionResult;
+import dev.xhyrom.graft.fluid.FluidStack;
+import dev.xhyrom.graft.fluid.capability.IFluidHandler;
+import dev.xhyrom.graft.fluid.capability.template.FluidTank;
+import net.fabricmc.fabric.api.registry.FuelRegistry;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import org.jetbrains.annotations.Nullable;
 
 import static com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HEAT_LEVEL;
@@ -98,7 +100,7 @@ public class LiquidBlazeBurnerBlockEntity extends SmartBlockEntity implements IH
 		return getHeatLevelFromBlock();
 	}
 
-	// Custom fluid handling
+	// Custom fluid handling, everything but the recipe lookup counts in millibuckets
 	protected FluidTank tankInventory;
 
 	private Optional<RecipeHolder<LiquidBurningRecipe>> recipeCache = Optional.empty();
@@ -112,13 +114,19 @@ public class LiquidBlazeBurnerBlockEntity extends SmartBlockEntity implements IH
 		);
 	}
 
-	protected SmartFluidTank createInventory() {
-		return new SmartFluidTank(CommonConfig.LIQUID_BLAZE_BURNER_MAX_LIQUID_CAPACITY.get(), this::onFluidStackChanged);
+	protected FluidTank createInventory() {
+		return new FluidTank(CommonConfig.LIQUID_BLAZE_BURNER_MAX_LIQUID_CAPACITY.get()) {
+			@Override
+			protected void onContentsChanged() {
+				onFluidStackChanged(getFluid());
+			}
+		};
 	}
 
 	protected void onFluidStackChanged(FluidStack newFluidStack) {
 
 		if (!hasLevel()) return;
+		setChanged();
 		update(newFluidStack);
 	}
 
@@ -131,8 +139,8 @@ public class LiquidBlazeBurnerBlockEntity extends SmartBlockEntity implements IH
 
 	public Optional<RecipeHolder<LiquidBurningRecipe>> find(@Nullable FluidStack stack,@Nullable Level level) {
 		if (stack == null || level == null) return Optional.empty();
-		if (CARecipes.LIQUID_BURNING_TYPE.get() == null) return Optional.empty();
-		return level.getRecipeManager().getRecipeFor(CARecipes.LIQUID_BURNING_TYPE.get(), new FluidRecipeWrapper(new FluidStack(stack.getFluid(), 1000)), level);
+		var bucket = new com.simibubi.create.infrastructure.fabric.transfer.fluid.FluidStack(stack.getFluid(), FluidConstants.BUCKET);
+		return level.getRecipeManager().getRecipeFor(CARecipes.LIQUID_BURNING.type(), new FluidRecipeWrapper(bucket), level);
 	}
 
 	public boolean first = true;
@@ -300,7 +308,7 @@ public class LiquidBlazeBurnerBlockEntity extends SmartBlockEntity implements IH
 		if (isCreative || level == null) return FluidActionResult.FAILURE;
 		// Drained for real even when simulating, it is a copy and getContainer() needs to see the change
 		ItemStack container = itemStack.copyWithCount(1);
-		var itemHandler = container.getCapability(Capabilities.FluidHandler.ITEM);
+		var itemHandler = Capabilities.FluidHandler.ITEM.getCapability(container, null);
 		if (itemHandler == null) return FluidActionResult.FAILURE;
 
 		FluidStack contained = itemHandler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.SIMULATE);
@@ -329,7 +337,8 @@ public class LiquidBlazeBurnerBlockEntity extends SmartBlockEntity implements IH
 			newBurnTime = 3200;
 			newFuel = FuelType.SPECIAL;
 		} else {
-			newBurnTime = itemStack.getBurnTime(null);
+			Integer fuel = FuelRegistry.INSTANCE.get(itemStack.getItem());
+			newBurnTime = fuel == null ? 0 : fuel;
 			if (newBurnTime > 0)
 				newFuel = FuelType.NORMAL;
 			else if (AllItemTags.BLAZE_BURNER_FUEL_REGULAR.matches(itemStack)) {
@@ -472,7 +481,7 @@ public class LiquidBlazeBurnerBlockEntity extends SmartBlockEntity implements IH
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
 		if (level == null) return false;
 		ObservePacketPayload.send(worldPosition, 0);
-		containedFluidTooltip(tooltip, isPlayerSneaking, level.getCapability(Capabilities.FluidHandler.BLOCK, getBlockPos(), null));
+		containedFluidTooltip(tooltip, isPlayerSneaking, TransferUtil.getFluidStorage(level, getBlockPos()));
 		if (TimeRemainingPacketPayload.clientTimeRemaining > 20) CALang.builder().add(Component.literal(" ").append(Component.translatable(CreateAddition.MODID + ".tooltip.liquid_burning.time_remaining").withStyle(ChatFormatting.GRAY))
 				.append(Component.literal(" " + Util.formatTime(TimeRemainingPacketPayload.clientTimeRemaining)).withStyle(ChatFormatting.AQUA))).forGoggles(tooltip);
 		return true;

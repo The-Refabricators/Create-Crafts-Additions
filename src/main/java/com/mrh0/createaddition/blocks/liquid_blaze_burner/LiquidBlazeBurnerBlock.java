@@ -1,7 +1,5 @@
 package com.mrh0.createaddition.blocks.liquid_blaze_burner;
 
-import java.util.Random;
-
 import javax.annotation.Nullable;
 
 import com.mojang.serialization.MapCodec;
@@ -17,6 +15,7 @@ import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -38,8 +37,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.fluids.FluidActionResult;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.item.v1.FabricItemStack;
+import dev.xhyrom.graft.fluid.FluidActionResult;
 
 import static com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HEAT_LEVEL;
 
@@ -50,7 +50,7 @@ public class LiquidBlazeBurnerBlock extends HorizontalDirectionalBlock implement
 		registerDefaultState(defaultBlockState().setValue(HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.NONE));
 	}
 
-	public static final MapCodec<BlazeBurnerBlock> CODEC = simpleCodec(BlazeBurnerBlock::new);
+	public static final MapCodec<LiquidBlazeBurnerBlock> CODEC = simpleCodec(LiquidBlazeBurnerBlock::new);
 
 	@Override
 	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
@@ -168,7 +168,7 @@ public class LiquidBlazeBurnerBlock extends HorizontalDirectionalBlock implement
 		if (!burnerTE.tryUpdateFuel(stack, forceOverflow, simulate)) return InteractionResultHolder.fail(ItemStack.EMPTY);
 
 		if (!doNotConsume) {
-			ItemStack container = stack.hasCraftingRemainingItem() ? stack.getCraftingRemainingItem() : ItemStack.EMPTY;
+			ItemStack container = ((FabricItemStack) (Object) stack).getRecipeRemainder();
 			if (!level.isClientSide) stack.shrink(1);
 			return InteractionResultHolder.success(container);
 		}
@@ -203,8 +203,9 @@ public class LiquidBlazeBurnerBlock extends HorizontalDirectionalBlock implement
 		return false;
 	}
 
+	@Override
 	@Environment(EnvType.CLIENT)
-	public void animateTick(BlockState state, Level world, BlockPos pos, Random random) {
+	public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource random) {
 		if (random.nextInt(10) != 0) return;
 		if (!state.getValue(HEAT_LEVEL).isAtLeast(BlazeBurnerBlock.HeatLevel.SMOULDERING)) return;
 		world.playLocalSound((float) pos.getX() + 0.5F, (float) pos.getY() + 0.5F,

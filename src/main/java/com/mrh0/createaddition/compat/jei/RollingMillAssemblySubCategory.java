@@ -1,11 +1,10 @@
 package com.mrh0.createaddition.compat.jei;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.compat.jei.category.sequencedAssembly.SequencedAssemblySubCategory;
+import com.simibubi.create.compat.jei.category.sequencedAssembly.JeiSequencedAssemblySubCategory;
 import com.simibubi.create.content.processing.sequenced.SequencedRecipe;
 import net.minecraft.client.gui.GuiGraphics;
 
-public class RollingMillAssemblySubCategory extends SequencedAssemblySubCategory {
+public class RollingMillAssemblySubCategory extends JeiSequencedAssemblySubCategory {
 
     AnimatedRollingMill mill;
 

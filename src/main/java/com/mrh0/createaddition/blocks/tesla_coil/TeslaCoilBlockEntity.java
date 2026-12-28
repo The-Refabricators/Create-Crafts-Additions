@@ -29,6 +29,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,8 +39,6 @@ import net.fabricmc.api.Environment;
 import dev.xhyrom.graft.capability.Capabilities;
 import dev.xhyrom.graft.capability.RegisterCapabilitiesEvent;
 import dev.xhyrom.graft.energy.IEnergyStorage;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -50,13 +49,12 @@ public class TeslaCoilBlockEntity extends AbstractElectricBlockEntity implements
 
 	private Optional<RecipeHolder<ChargingRecipe>> recipeCache = Optional.empty();
 
-	private final ItemStackHandler inputInv;
+	private ItemStack chargingStack = ItemStack.EMPTY;
 	private int chargeAccumulator;
 	protected int poweredTimer = 0;
 
 	public TeslaCoilBlockEntity(BlockEntityType<?> tileEntityTypeIn, BlockPos pos, BlockState state) {
 		super(tileEntityTypeIn, pos, state);
-		inputInv = new ItemStackHandler(1);
 	}
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
@@ -145,7 +143,7 @@ public class TeslaCoilBlockEntity extends AbstractElectricBlockEntity implements
 			if(dmg > 0) {
 				e.hurt(CADamageTypes.teslaCoil(level), dmg);
 				if (!zapped) {
-					if (CommonConfig.AUDIO_ENABLED.get()) level.playSound(null, worldPosition, CASounds.LOUD_ZAP.get(), SoundSource.BLOCKS, 0.6f, 1f);
+					if (CommonConfig.AUDIO_ENABLED.get()) level.playSound(null, worldPosition, CASounds.LOUD_ZAP, SoundSource.BLOCKS, 0.6f, 1f);
 					zapped = true;
 				}
 			}
@@ -173,7 +171,7 @@ public class TeslaCoilBlockEntity extends AbstractElectricBlockEntity implements
 
 		if(poweredTimer > 0) {
 			if (zapTimer == 0) {
-				if (CommonConfig.AUDIO_ENABLED.get()) level.playSound(null, worldPosition, CASounds.LITTLE_ZAP.get(), SoundSource.BLOCKS, 0.1f, 1f);
+				if (CommonConfig.AUDIO_ENABLED.get()) level.playSound(null, worldPosition, CASounds.LITTLE_ZAP, SoundSource.BLOCKS, 0.1f, 1f);
 				zapTimer = level.random.nextInt(100, 300);
 			}
 			zapTimer--;
@@ -210,7 +208,7 @@ public class TeslaCoilBlockEntity extends AbstractElectricBlockEntity implements
 	}
 
 	protected boolean chargeStack(ItemStack stack, TransportedItemStack transported, TransportedItemStackHandlerBehaviour handler) {
-		IEnergyStorage es = stack.getCapability(Capabilities.EnergyStorage.ITEM);
+		IEnergyStorage es = Capabilities.EnergyStorage.ITEM.getCapability(stack, null);
 		if (es == null) return false;
 		if(es.receiveEnergy(1, true) != 1) return false;
 		if(localEnergy.getEnergyStored() < stack.getCount()) return false;
@@ -226,9 +224,9 @@ public class TeslaCoilBlockEntity extends AbstractElectricBlockEntity implements
 	private boolean chargeRecipe(ItemStack stack, TransportedItemStack transported, TransportedItemStackHandlerBehaviour handler) {
 		if(this.getLevel() == null) return false;
 		// Compare components too, every sequenced assembly step uses the same transitional item
-		if(!ItemStack.isSameItemSameComponents(inputInv.getStackInSlot(0), stack)) {
-			inputInv.setStackInSlot(0, stack);
-			recipeCache = find(stack, new RecipeWrapper(inputInv), this.getLevel());
+		if(!ItemStack.isSameItemSameComponents(chargingStack, stack)) {
+			chargingStack = stack;
+			recipeCache = find(stack, this.getLevel());
 			chargeAccumulator = 0;
 			Arrays.fill(chargeRateHistory, 0);
 			chargeRateIndex = 0;
@@ -244,11 +242,11 @@ public class TeslaCoilBlockEntity extends AbstractElectricBlockEntity implements
 			if(chargeAccumulator >= recipe.getEnergy()) {
 				// Sequenced assembly steps are shared recipe instances whose next result is bound to the
 				// last stack looked up, possibly by another machine, so look it up again for this stack.
-				recipe = find(stack, new RecipeWrapper(inputInv), this.getLevel()).map(RecipeHolder::value).orElse(recipe);
+				recipe = find(stack, this.getLevel()).map(RecipeHolder::value).orElse(recipe);
 				TransportedItemStack remainingStack = transported.copy();
 				remainingStack.stack.shrink(1);
 				List<TransportedItemStack> outList = new ArrayList<>();
-				for(ItemStack out : recipe.rollResults(this.getLevel().random)) {
+				for(ItemStack out : recipe.rollResults()) {
 					TransportedItemStack result = transported.copy();
 					result.stack = out;
 					outList.add(result);
@@ -256,18 +254,18 @@ public class TeslaCoilBlockEntity extends AbstractElectricBlockEntity implements
 				handler.handleProcessingOnItem(transported, TransportedItemStackHandlerBehaviour.TransportedResult.convertToAndLeaveHeld(outList, remainingStack));
 				chargeAccumulator = 0;
 
-				if (CommonConfig.AUDIO_ENABLED.get()) level.playSound(null, worldPosition, CASounds.LITTLE_ZAP.get(), SoundSource.BLOCKS, 0.1f, 1f);
+				if (CommonConfig.AUDIO_ENABLED.get()) level.playSound(null, worldPosition, CASounds.LITTLE_ZAP, SoundSource.BLOCKS, 0.1f, 1f);
 			}
 			return true;
 		}
 		return false;
 	}
 
-	public Optional<RecipeHolder<ChargingRecipe>> find(ItemStack stack, RecipeWrapper wrapper, Level level) {
+	public Optional<RecipeHolder<ChargingRecipe>> find(ItemStack stack, Level level) {
 		Optional<RecipeHolder<ChargingRecipe>> assemblyRecipe =
-				SequencedAssemblyRecipe.getRecipe(level, stack, CARecipes.CHARGING_TYPE.get(), ChargingRecipe.class);
+				SequencedAssemblyRecipe.getRecipe(level, stack, CARecipes.CHARGING.type(), ChargingRecipe.class);
 		if(assemblyRecipe.isPresent()) return assemblyRecipe;
-		return level.getRecipeManager().getRecipeFor(CARecipes.CHARGING_TYPE.get(), wrapper, level);
+		return level.getRecipeManager().getRecipeFor(CARecipes.CHARGING.type(), new SingleRecipeInput(stack), level);
 	}
 
 	@Override

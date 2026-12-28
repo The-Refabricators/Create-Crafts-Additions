@@ -1,8 +1,6 @@
 package com.mrh0.createaddition.compat.jei;
 
-import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 
 import com.mrh0.createaddition.index.CAItems;
 import com.mrh0.createaddition.recipe.liquid_burning.LiquidBurningRecipe;
@@ -12,6 +10,7 @@ import com.simibubi.create.content.processing.recipe.HeatCondition;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.utility.CreateLang;
 
+import mezz.jei.api.fabric.constants.FabricTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.IFocusGroup;
@@ -31,8 +30,7 @@ public class LiquidBurningCategory extends CARecipeCategory<LiquidBurningRecipe>
 
 	@Override
 	public void setRecipe(IRecipeLayoutBuilder builder, LiquidBurningRecipe recipe, IFocusGroup focuses) {
-		List<ItemStack> buckets = Arrays.stream(recipe.getFluidInput().getFluids())
-				.filter(Objects::nonNull)
+		List<ItemStack> buckets = recipe.getFluidInput().getMatchingFluidStacks().stream()
 				.map((e) -> new ItemStack(e.getFluid().getBucket()))
 				.toList();
 		builder
@@ -43,7 +41,12 @@ public class LiquidBurningCategory extends CARecipeCategory<LiquidBurningRecipe>
 			.addSlot(RecipeIngredientRole.INPUT, getBackground().getWidth() / 2 -36, 3)
 			.setBackground(getRenderedSlot(), -1, -1)
 			.addItemStacks(buckets);
-		addFluidSlot(builder, getBackground().getWidth() / 2 -16, 3, recipe.getFluidInput());
+		// Create's addFluidSlot marks every fluid as an output, so recipes would not show up as a use of the fluid.
+		builder
+			.addSlot(RecipeIngredientRole.INPUT, getBackground().getWidth() / 2 -16, 3)
+			.setBackground(getRenderedSlot(), -1, -1)
+			.addIngredients(FabricTypes.FLUID_STACK, toJei(recipe.getFluidInput().getMatchingFluidStacks()))
+			.setFluidRenderer(recipe.getFluidInput().getRequiredAmount(), false, 16, 16);
 	}
 
 	@Override

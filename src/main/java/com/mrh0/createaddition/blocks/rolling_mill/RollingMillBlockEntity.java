@@ -11,7 +11,6 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
-import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.foundation.sound.SoundScapes;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
@@ -23,6 +22,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.Containers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,11 +32,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import dev.xhyrom.graft.capability.Capabilities;
 import dev.xhyrom.graft.capability.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.wrapper.CombinedInvWrapper;
-import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
+import dev.xhyrom.graft.item.IItemHandler;
+import dev.xhyrom.graft.item.ItemHandlerHelper;
+import dev.xhyrom.graft.item.ItemStackHandler;
+import dev.xhyrom.graft.item.wrapper.CombinedInvWrapper;
 
 public class RollingMillBlockEntity extends KineticBlockEntity {
 	public ItemStackHandler inputInv;
@@ -46,8 +46,8 @@ public class RollingMillBlockEntity extends KineticBlockEntity {
 
 	public RollingMillBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
-		inputInv = new ItemStackHandler(1);
-		outputInv = new ItemStackHandler(9);
+		inputInv = new MillInventory(1);
+		outputInv = new MillInventory(9);
 		capability = new MillstoneInventoryHandler();
 	}
 
@@ -81,11 +81,7 @@ public class RollingMillBlockEntity extends KineticBlockEntity {
 	public void tick() {
 		super.tick();
 
-		if (getSpeed() == 0) return;
-		for (int i = 0; i < outputInv.getSlots(); i++)
-			if (outputInv.getStackInSlot(i)
-					.getCount() == outputInv.getSlotLimit(i))
-				return;
+		if (getSpeed() == 0 || isOutputBlocked()) return;
 
 		if (timer > 0) {
 			timer -= getProcessingSpeed();
@@ -100,7 +96,7 @@ public class RollingMillBlockEntity extends KineticBlockEntity {
 
 		if (inputInv.getStackInSlot(0).isEmpty()) return;
 
-		RecipeWrapper inventoryIn = new RecipeWrapper(inputInv);
+		SingleRecipeInput inventoryIn = new SingleRecipeInput(inputInv.getStackInSlot(0));
 		if (lastRecipe == null || !lastRecipe.matches(inventoryIn, level)) {
 			Optional<RecipeHolder<RollingRecipe>> recipe = find(inventoryIn, level);
 			if (recipe.isEmpty()) {
@@ -119,26 +115,39 @@ public class RollingMillBlockEntity extends KineticBlockEntity {
 	}
 
 	@Override
-	public void invalidate() {
-		super.invalidate();
-		invalidateCapabilities();
-	}
-
-	@Override
 	public void destroy() {
 		super.destroy();
-		ItemHelper.dropContents(level, worldPosition, inputInv);
-		ItemHelper.dropContents(level, worldPosition, outputInv);
+		dropContents(inputInv);
+		dropContents(outputInv);
+	}
+
+	private void dropContents(ItemStackHandler inventory) {
+		for (int slot = 0; slot < inventory.getSlots(); slot++) {
+			Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), inventory.getStackInSlot(slot));
+			inventory.setStackInSlot(slot, ItemStack.EMPTY);
+		}
+	}
+
+	/** Whether the whole result fits into the output, so that nothing is lost when the input is consumed. */
+	static boolean fits(IItemHandler output, ItemStack result) {
+		return ItemHandlerHelper.insertItemStacked(output, result.copy(), true).isEmpty();
+	}
+
+	private boolean isOutputBlocked() {
+		if (lastRecipe == null || !lastRecipe.matches(new SingleRecipeInput(inputInv.getStackInSlot(0)), level)) return false;
+		return !fits(outputInv, lastRecipe.getResultStack());
 	}
 
 	private void process() {
-		RecipeWrapper inventoryIn = new RecipeWrapper(inputInv);
+		SingleRecipeInput inventoryIn = new SingleRecipeInput(inputInv.getStackInSlot(0));
 
 		if (lastRecipe == null || !lastRecipe.matches(inventoryIn, level)) {
 			Optional<RecipeHolder<RollingRecipe>> recipe = find(inventoryIn, level);
 			if (recipe.isEmpty()) return;
 			lastRecipe = recipe.get().value();
 		}
+
+		if (!fits(outputInv, lastRecipe.getResultStack())) return;
 
 		ItemStack stackInSlot = inputInv.getStackInSlot(0);
 		stackInSlot.shrink(1);
@@ -185,13 +194,23 @@ public class RollingMillBlockEntity extends KineticBlockEntity {
 	}
 
 	private boolean canProcess(ItemStack stack) {
-		ItemStackHandler tester = new ItemStackHandler(1);
-		tester.setStackInSlot(0, stack);
-		RecipeWrapper inventoryIn = new RecipeWrapper(tester);
+		SingleRecipeInput inventoryIn = new SingleRecipeInput(stack);
 
 		if (lastRecipe != null && lastRecipe.matches(inventoryIn, level))
 			return true;
 		return find(inventoryIn, level).isPresent();
+	}
+
+	/** Hoppers and pipes change the slots without going through the block entity. */
+	private class MillInventory extends ItemStackHandler {
+		private MillInventory(int size) {
+			super(size);
+		}
+
+		@Override
+		protected void onContentsChanged(int slot) {
+			setChanged();
+		}
 	}
 
 	private class MillstoneInventoryHandler extends CombinedInvWrapper {
@@ -225,12 +244,8 @@ public class RollingMillBlockEntity extends KineticBlockEntity {
 
 	}
 
-	public Optional<RecipeHolder<RollingRecipe>> find(RecipeWrapper inv, Level level) {
-		var recipe = level.getRecipeManager().getRecipeFor(CARecipes.ROLLING_TYPE.get(), inv, level);
-		if(recipe.isPresent()) {
-			return recipe;
-		}
-		return level.getRecipeManager().getRecipeFor(CARecipes.ROLLING_TYPE.get(), inv, level);
+	public Optional<RecipeHolder<RollingRecipe>> find(SingleRecipeInput input, Level level) {
+		return level.getRecipeManager().getRecipeFor(CARecipes.ROLLING.type(), input, level);
 	}
 
 }

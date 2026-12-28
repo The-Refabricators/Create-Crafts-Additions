@@ -1,54 +1,82 @@
 package com.mrh0.createaddition.index;
 
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mrh0.createaddition.CreateAddition;
+import com.mrh0.createaddition.recipe.CARecipeSerializer;
 import com.mrh0.createaddition.recipe.charging.ChargingRecipe;
-//import com.mrh0.createaddition.recipe.charging.DeoxidizingRecipe;
-import com.mrh0.createaddition.recipe.conditions.HasFluidTagCondition;
 import com.mrh0.createaddition.recipe.liquid_burning.LiquidBurningRecipe;
 import com.mrh0.createaddition.recipe.rolling.RollingRecipe;
-import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
+import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
+import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder.ProcessingRecipeFactory;
+import com.simibubi.create.content.processing.sequenced.SequencedRecipe;
+import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
-
-import java.util.function.Supplier;
 
 public class CARecipes {
-	public static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS =
-            DeferredRegister.create(BuiltInRegistries.RECIPE_SERIALIZER, CreateAddition.MODID);
-	public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(BuiltInRegistries.RECIPE_TYPE, CreateAddition.MODID);
-	public static final DeferredRegister<MapCodec<? extends ICondition>> CONDITION_CODECS = DeferredRegister.create(NeoForgeRegistries.CONDITION_SERIALIZERS, CreateAddition.MODID);
+	public record Info<R extends ProcessingRecipe<?>>(ResourceLocation id, RecipeType<R> type, CARecipeSerializer<R> serializer) implements IRecipeTypeInfo {
+		@Override
+		public ResourceLocation getId() {
+			return id;
+		}
 
-	private static <T extends Recipe<?>> Supplier<RecipeType<T>> registerRecipeType(String id) {
-		return RECIPE_TYPES.register(id, () -> new RecipeType<T>() {
-			public String toString() { return id; }
-		});
+		@SuppressWarnings("unchecked")
+		@Override
+		public <T extends RecipeSerializer<?>> T getSerializer() {
+			return (T) serializer;
+		}
+
+		@SuppressWarnings("unchecked")
+		@Override
+		public <I extends RecipeInput, T extends Recipe<I>> RecipeType<T> getType() {
+			return (RecipeType<T>) type;
+		}
+
+		private void register() {
+			Registry.register(BuiltInRegistries.RECIPE_TYPE, id, type);
+			Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, id, serializer);
+		}
 	}
 
-	public static final Supplier<RecipeType<RollingRecipe>> ROLLING_TYPE = registerRecipeType("rolling");
-	public static DeferredHolder<RecipeSerializer<?>, RecipeSerializer<RollingRecipe>> ROLLING = SERIALIZERS.register("rolling", () -> new StandardProcessingRecipe.Serializer<>(RollingRecipe::new));
+	public static final Info<RollingRecipe> ROLLING = create("rolling", RollingRecipe::new, RollingRecipe.CODEC);
+	public static final Info<ChargingRecipe> CHARGING = create("charging", ChargingRecipe::new, ChargingRecipe.CODEC);
+	public static final Info<LiquidBurningRecipe> LIQUID_BURNING = create("liquid_burning", LiquidBurningRecipe::new, LiquidBurningRecipe.CODEC);
 
-	public static final Supplier<RecipeType<ChargingRecipe>> CHARGING_TYPE = registerRecipeType("charging");
-	public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ChargingRecipe>> CHARGING = SERIALIZERS.register("charging", () -> new ChargingRecipe.Serializer<>(ChargingRecipe::new));
-	//public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<DeoxidizingRecipe>> DEOXIDIZING = SERIALIZERS.register("deoxidizing", DeoxidizingRecipe.Serializer::new);
+	private static <R extends ProcessingRecipe<?>> Info<R> create(String name, ProcessingRecipeFactory<R> factory, MapCodec<R> codec) {
+		RecipeType<R> type = new RecipeType<>() {
+			@Override
+			public String toString() {
+				return name;
+			}
+		};
+		return new Info<>(ResourceLocation.fromNamespaceAndPath(CreateAddition.MODID, name), type, new CARecipeSerializer<>(factory, codec));
+	}
 
-	public static final Supplier<RecipeType<LiquidBurningRecipe>> LIQUID_BURNING_TYPE = registerRecipeType("liquid_burning");
-	public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<LiquidBurningRecipe>> LIQUID_BURNING = SERIALIZERS.register("liquid_burning", () -> new LiquidBurningRecipe.Serializer<>(LiquidBurningRecipe::new));
+	public static void register() {
+		ROLLING.register();
+		CHARGING.register();
+		LIQUID_BURNING.register();
+	}
 
-	public static final Supplier<MapCodec<HasFluidTagCondition>> HAS_FLUID_TAG_CONDITION =
-			CONDITION_CODECS.register("has_fluid_tag", () -> HasFluidTagCondition.CODEC);
-
-    public static void register(IEventBus event) {
-    	SERIALIZERS.register(event);
-		RECIPE_TYPES.register(event);
-
-		CONDITION_CODECS.register(event);
-    }
+	/** Adds charging to the steps of a sequenced assembly, which Create limits to its own recipe types. */
+	public static Codec<SequencedRecipe<?>> withCharging(Codec<SequencedRecipe<?>> original) {
+		// Create may load SequencedRecipe before this mod is initialized.
+		return Codec.lazyInitialized(() -> {
+			Codec<ChargingRecipe> charging = ResourceLocation.CODEC.partialDispatch("type",
+					recipe -> DataResult.success(CHARGING.id()),
+					id -> id.equals(CHARGING.id()) ? DataResult.success(ChargingRecipe.CODEC)
+							: DataResult.error(() -> id + " is not " + CHARGING.id()));
+			return Codec.either(charging, original).xmap(
+					either -> either.map(SequencedRecipe::new, step -> step),
+					step -> step.getRecipe() instanceof ChargingRecipe recipe ? Either.left(recipe) : Either.right(step));
+		});
+	}
 }

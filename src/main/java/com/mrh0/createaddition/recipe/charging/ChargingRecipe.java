@@ -1,71 +1,60 @@
 package com.mrh0.createaddition.recipe.charging;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mrh0.createaddition.CreateAddition;
 import com.mrh0.createaddition.compat.jei.ChargingAssemblySubCategory;
+import com.mrh0.createaddition.compat.jei.ReiChargingAssemblySubCategory;
 import com.mrh0.createaddition.index.CABlocks;
 import com.mrh0.createaddition.index.CARecipes;
+import com.mrh0.createaddition.recipe.CARecipeSerializer;
 import com.mrh0.createaddition.util.Util;
-import com.simibubi.create.compat.jei.category.sequencedAssembly.SequencedAssemblySubCategory;
+import com.simibubi.create.compat.recipeViewerCommon.SequencedAssemblySubCategoryType;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder;
+import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder.ProcessingRecipeParams;
 import com.simibubi.create.content.processing.sequenced.IAssemblyRecipe;
-import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeInput;
-import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.Level;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Set;
-import java.util.function.Supplier;
 
-public class ChargingRecipe extends ProcessingRecipe<RecipeWrapper, ChargingRecipeParams> implements IAssemblyRecipe {
-    public static final IRecipeTypeInfo TYPE_INFO = new IRecipeTypeInfo() {
-        @Override
-        public ResourceLocation getId() {
-            return CARecipes.CHARGING.getId();
-        }
+public class ChargingRecipe extends ProcessingRecipe<SingleRecipeInput> implements IAssemblyRecipe {
+    public static final MapCodec<ChargingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            CARecipeSerializer.INGREDIENTS.forGetter(ChargingRecipe::getIngredients),
+            CARecipeSerializer.RESULTS.forGetter(ChargingRecipe::getRollableResults),
+            Codec.INT.fieldOf("energy").forGetter(ChargingRecipe::getEnergy),
+            Codec.INT.fieldOf("max_charge_rate").forGetter(ChargingRecipe::getMaxChargeRate)
+    ).apply(instance, (ingredients, results, energy, maxChargeRate) -> {
+        ChargingRecipe recipe = new ProcessingRecipeBuilder<>(ChargingRecipe::new, CARecipes.CHARGING.id())
+                .withItemIngredients(CARecipeSerializer.mutable(ingredients))
+                .withItemOutputs(CARecipeSerializer.mutable(results))
+                .build();
+        recipe.energy = energy;
+        recipe.maxChargeRate = maxChargeRate;
+        return recipe;
+    }));
 
-        @Override
-        public <T extends RecipeSerializer<?>> T getSerializer() {
-            return (T) CARecipes.CHARGING.get();
-        }
-
-        @Override
-        public <V extends RecipeInput, R extends Recipe<V>> RecipeType<R> getType() {
-            return (RecipeType<R>) CARecipes.CHARGING_TYPE.get();
-        }
-    };
-
+    // Not known to the constructor, they are set by the codec and readAdditional.
     public int energy;
     public int maxChargeRate;
 
-    public ChargingRecipe(ChargingRecipeParams params) {
-        super(TYPE_INFO, params);
-        this.energy = params.getEnergy();
-        this.maxChargeRate = params.getMaxChargeRate();
+    public ChargingRecipe(ProcessingRecipeParams params) {
+        super(CARecipes.CHARGING, params);
     }
 
     @Override
-    public boolean matches(@NotNull RecipeWrapper wrapper, @NotNull Level world) {
-        if (ingredients.get(0) == null) return false;
-        return ingredients.get(0).test(wrapper.getItem(0));
+    public boolean matches(SingleRecipeInput input, Level level) {
+        return ingredients.get(0).test(input.item());
     }
 
     @Override
@@ -87,7 +76,21 @@ public class ChargingRecipe extends ProcessingRecipe<RecipeWrapper, ChargingReci
     }
 
     public ItemStack getResultStack() {
-        return  getRollableResults().getFirst().getStack();
+        return getRollableResults().getFirst().getStack();
+    }
+
+    @Override
+    public void writeAdditional(FriendlyByteBuf buffer) {
+        super.writeAdditional(buffer);
+        buffer.writeInt(energy);
+        buffer.writeInt(maxChargeRate);
+    }
+
+    @Override
+    public void readAdditional(FriendlyByteBuf buffer) {
+        super.readAdditional(buffer);
+        energy = buffer.readInt();
+        maxChargeRate = buffer.readInt();
     }
 
     @Override
@@ -105,64 +108,12 @@ public class ChargingRecipe extends ProcessingRecipe<RecipeWrapper, ChargingReci
     public void addAssemblyIngredients(List<Ingredient> list) {}
 
     @Override
-    public Supplier<Supplier<SequencedAssemblySubCategory>> getJEISubCategory() {
-        return () -> ChargingAssemblySubCategory::new;
+    public SequencedAssemblySubCategoryType getJEISubCategory() {
+        return new SequencedAssemblySubCategoryType(
+                () -> ChargingAssemblySubCategory::new,
+                () -> ReiChargingAssemblySubCategory::new,
+                // There is no EMI API to compile against here. The press keeps EMI from crashing, the step text is right.
+                SequencedAssemblySubCategoryType.PRESSING.emi()
+        );
     }
-
-    @FunctionalInterface
-    public interface Factory<R extends ChargingRecipe> extends ProcessingRecipe.Factory<ChargingRecipeParams, R> {
-        R create(ChargingRecipeParams params);
-    }
-
-    public static class Builder<R extends ChargingRecipe> extends ProcessingRecipeBuilder<ChargingRecipeParams, R, ChargingRecipe.Builder<R>> {
-        public Builder(ChargingRecipe.Factory<R> factory, ResourceLocation recipeId) {
-            super(factory, recipeId);
-        }
-
-        @Override
-        protected ChargingRecipeParams createParams() {
-            return new ChargingRecipeParams();
-        }
-
-        @Override
-        public ChargingRecipe.Builder<R> self() {
-            return this;
-        }
-
-        public ChargingRecipe.Builder<R> enchantedOutput(ItemStack item, ResourceKey<Enchantment> enchantmentKey, HolderLookup.Provider provider) {
-            item.enchant(provider.holderOrThrow(enchantmentKey),1);
-            return output(item);
-        }
-
-        public ChargingRecipe.Builder<R> energy(int energy) {
-            params.energy = energy;
-            return this;
-        }
-
-        public ChargingRecipe.Builder<R> maxChargeRate(int maxChargeRate) {
-            params.maxChargeRate = maxChargeRate;
-            return this;
-        }
-    }
-
-    public static class Serializer<R extends ChargingRecipe> implements RecipeSerializer<R> {
-        private final MapCodec<R> codec;
-        private final StreamCodec<RegistryFriendlyByteBuf, R> streamCodec;
-
-        public Serializer(ProcessingRecipe.Factory<ChargingRecipeParams, R> factory) {
-            this.codec = ProcessingRecipe.codec(factory, ChargingRecipeParams.CODEC);
-            this.streamCodec = ProcessingRecipe.streamCodec(factory, ChargingRecipeParams.STREAM_CODEC);
-        }
-
-        @Override
-        public MapCodec<R> codec() {
-            return codec;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, R> streamCodec() {
-            return streamCodec;
-        }
-    }
-
 }

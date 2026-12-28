@@ -8,16 +8,23 @@ import com.mrh0.createaddition.recipe.charging.ChargingRecipe;
 import com.mrh0.createaddition.recipe.liquid_burning.LiquidBurningRecipe;
 import com.mrh0.createaddition.recipe.rolling.RollingRecipe;
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.compat.jei.CreateJEI;
+import com.simibubi.create.compat.jei.EmptyBackground;
+import com.simibubi.create.compat.jei.ItemIcon;
 import com.simibubi.create.compat.jei.category.CreateRecipeCategory;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.runtime.IIngredientManager;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
+import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.ItemLike;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -41,26 +48,9 @@ public class CreateAdditionJEI implements IModPlugin {
 	public void registerCategories(IRecipeCategoryRegistration registration) {
 		ALL.clear();
 
-		builder(ChargingRecipe.class)
-				.addTypedRecipes(CARecipes.CHARGING_TYPE)
-				.catalyst(CABlocks.TESLA_COIL::get)
-				.itemIcon(CABlocks.TESLA_COIL.get())
-				.emptyBackground(177, 53)
-				.build("charging", ChargingCategory::new);
-
-		builder(RollingRecipe.class)
-				.addTypedRecipes(CARecipes.ROLLING_TYPE)
-				.catalyst(CABlocks.ROLLING_MILL::get)
-				.itemIcon(CABlocks.ROLLING_MILL.get())
-				.emptyBackground(177, 53)
-				.build("rolling", RollingMillCategory::new);
-
-		builder(LiquidBurningRecipe.class)
-				.addTypedRecipes(CARecipes.LIQUID_BURNING_TYPE)
-				.catalyst(AllBlocks.BLAZE_BURNER::get)
-				.itemIcon(AllBlocks.BLAZE_BURNER.get())
-				.emptyBackground(177, 53)
-				.build("liquid_burning", LiquidBurningCategory::new);
+		addCategory(CARecipes.CHARGING, ChargingRecipe.class, CABlocks.TESLA_COIL.get(), ChargingCategory::new);
+		addCategory(CARecipes.ROLLING, RollingRecipe.class, CABlocks.ROLLING_MILL.get(), RollingMillCategory::new);
+		addCategory(CARecipes.LIQUID_BURNING, LiquidBurningRecipe.class, AllBlocks.BLAZE_BURNER.get(), LiquidBurningCategory::new);
 
 		ALL.forEach(registration::addRecipeCategories);
 	}
@@ -81,25 +71,20 @@ public class CreateAdditionJEI implements IModPlugin {
 		//registration.addRecipeCatalyst(new ItemStack(CAItems.DIAMOND_GRIT_SANDPAPER.get()), new ResourceLocation(Create.ID, "deploying"));
 	}
 
-	private <T extends Recipe<?>> CategoryBuilder<T> builder(Class<? extends T> recipeClass) {
-		return new CategoryBuilder<>(recipeClass);
+	private static <T extends ProcessingRecipe<?>> void addCategory(CARecipes.Info<T> info, Class<T> recipeClass, ItemLike machine, CreateRecipeCategory.Factory<T> factory) {
+		ALL.add(factory.create(new CreateRecipeCategory.Info<>(
+				new RecipeType<>(info.id(), recipeClass),
+				Component.translatable(info.id().getNamespace() + ".recipe." + info.id().getPath()),
+				new EmptyBackground(177, 53),
+				new ItemIcon(() -> new ItemStack(machine)),
+				() -> recipes(info.type()),
+				List.of(() -> new ItemStack(machine)))));
 	}
 
-	private static class CategoryBuilder<T extends Recipe<?>> extends CreateRecipeCategory.Builder<T> {
-		public CategoryBuilder(Class<? extends T> recipeClass) {
-			super(recipeClass);
-		}
-
-		@Override
-		public CreateRecipeCategory<T> build(ResourceLocation id, CreateRecipeCategory.Factory<T> factory) {
-			CreateRecipeCategory<T> category = super.build(id, factory);
-			ALL.add(category);
-			return category;
-		}
-
-		@Override
-		public CreateRecipeCategory<T> build(String name, CreateRecipeCategory.Factory<T> factory) {
-			return build(CreateAddition.asResource(name), factory);
-		}
+	@SuppressWarnings("unchecked")
+	private static <T extends ProcessingRecipe<?>> List<RecipeHolder<T>> recipes(net.minecraft.world.item.crafting.RecipeType<T> type) {
+		List<RecipeHolder<T>> recipes = new ArrayList<>();
+		CreateJEI.consumeTypedRecipes(recipe -> recipes.add((RecipeHolder<T>) recipe), type);
+		return recipes;
 	}
 }

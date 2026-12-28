@@ -4,7 +4,6 @@ import com.mrh0.createaddition.index.CABlockEntities;
 import com.mrh0.createaddition.shapes.CAShapes;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
-import com.simibubi.create.foundation.item.ItemHelper;
 
 import net.createmod.catnip.data.Iterate;
 import net.minecraft.core.BlockPos;
@@ -28,8 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import dev.xhyrom.graft.capability.Capabilities;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import dev.xhyrom.graft.item.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -91,32 +89,15 @@ public class RollingMillBlock extends HorizontalKineticBlock implements IBE<Roll
 
 		RollingMillBlockEntity rollingMill = null;
 		for (BlockPos pos : Iterate.hereAndBelow(entityIn.blockPosition())) {
-			rollingMill = getBlockEntity(getter, pos);
+			if (rollingMill == null) rollingMill = getBlockEntity(getter, pos);
 		}
 		if (rollingMill == null) return;
 
-		if (rollingMill.getLevel() == null) return;
-		var capability = rollingMill.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, rollingMill.getBlockPos(), null);
-
-		if (capability == null) return;
-
-		ItemStack remainder = capability.insertItem(0, itemEntity.getItem(), false);
+		ItemStack remainder = rollingMill.capability.insertItem(0, itemEntity.getItem().copy(), false);
 		if (remainder.isEmpty())
 			itemEntity.remove(RemovalReason.KILLED);
 		if (remainder.getCount() < itemEntity.getItem().getCount())
 			itemEntity.setItem(remainder);
-	}
-
-	@Override
-	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (state.hasBlockEntity() && state.getBlock() != newState.getBlock()) {
-			withBlockEntityDo(level, pos, be -> {
-				ItemHelper.dropContents(level, pos, be.inputInv);
-				ItemHelper.dropContents(level, pos, be.outputInv);
-			});
-
-			level.removeBlockEntity(pos);
-		}
 	}
 
 	@Nullable

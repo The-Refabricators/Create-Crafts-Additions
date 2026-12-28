@@ -1,50 +1,75 @@
 package com.mrh0.createaddition.recipe.liquid_burning;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mrh0.createaddition.index.CARecipes;
+import com.mrh0.createaddition.recipe.CARecipeSerializer;
 import com.mrh0.createaddition.recipe.FluidRecipeWrapper;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder;
-import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder.ProcessingRecipeParams;
+import com.simibubi.create.foundation.fluid.FluidIngredient;
+import dev.xhyrom.graft.fluid.FluidBridge;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeInput;
-import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.jetbrains.annotations.NotNull;
 
-public class LiquidBurningRecipe extends ProcessingRecipe<FluidRecipeWrapper, LiquidBurningRecipeParams> {
-    public static final IRecipeTypeInfo TYPE_INFO = new IRecipeTypeInfo() {
-        @Override
-        public ResourceLocation getId() {
-            return CARecipes.LIQUID_BURNING.getId();
-        }
+import java.util.List;
+import java.util.Optional;
 
-        @Override
-        public <T extends RecipeSerializer<?>> T getSerializer() {
-            return (T) CARecipes.LIQUID_BURNING.get();
-        }
+public class LiquidBurningRecipe extends ProcessingRecipe<FluidRecipeWrapper> {
+    /** The original JSON: a fluid or a fluid tag with an amount in millibuckets. */
+    private record MillibucketFluid(String type, Optional<TagKey<Fluid>> tag, Optional<Fluid> fluid, int amount) {
+        private static final Codec<FluidIngredient> CODEC = RecordCodecBuilder.<MillibucketFluid>create(instance -> instance.group(
+                Codec.STRING.optionalFieldOf("type", "").forGetter(MillibucketFluid::type),
+                TagKey.codec(Registries.FLUID).optionalFieldOf("tag").forGetter(MillibucketFluid::tag),
+                BuiltInRegistries.FLUID.byNameCodec().optionalFieldOf("fluid").forGetter(MillibucketFluid::fluid),
+                ExtraCodecs.POSITIVE_INT.optionalFieldOf("amount", 1000).forGetter(MillibucketFluid::amount)
+        ).apply(instance, MillibucketFluid::new)).flatXmap(MillibucketFluid::toIngredient,
+                ingredient -> DataResult.error(() -> "Fluid ingredients are only written in Create's format"));
 
-        @Override
-        public <V extends RecipeInput, R extends Recipe<V>> RecipeType<R> getType() {
-            return (RecipeType<R>) CARecipes.LIQUID_BURNING_TYPE.get();
+        private DataResult<FluidIngredient> toIngredient() {
+            // Create's own types count in droplets, so they must not be read as millibuckets when they are malformed.
+            if (!type.isEmpty() && !type.equals("neoforge:tag") && !type.equals("neoforge:single"))
+                return DataResult.error(() -> "Unknown fluid ingredient type " + type);
+            if (tag.isPresent() == fluid.isPresent())
+                return DataResult.error(() -> "Expected either a fluid or a tag");
+            long droplets = amount * FluidBridge.DROPLETS_PER_MB;
+            return DataResult.success(tag.map(t -> FluidIngredient.fromTag(t, droplets))
+                    .orElseGet(() -> FluidIngredient.fromFluid(fluid.get(), droplets)));
         }
-    };
+    }
+
+    public static final MapCodec<LiquidBurningRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            ExtraCodecs.nonEmptyList(Codec.withAlternative(FluidIngredient.CODEC, MillibucketFluid.CODEC).listOf())
+                    .fieldOf("ingredients").forGetter(LiquidBurningRecipe::getFluidIngredientList),
+            Codec.INT.fieldOf("burn_time").forGetter(LiquidBurningRecipe::getBurnTime),
+            Codec.BOOL.optionalFieldOf("superheated", false).forGetter(LiquidBurningRecipe::isSuperheated)
+    ).apply(instance, (ingredients, burnTime, superheated) -> {
+        LiquidBurningRecipe recipe = new ProcessingRecipeBuilder<>(LiquidBurningRecipe::new, CARecipes.LIQUID_BURNING.id())
+                .withFluidIngredients(CARecipeSerializer.mutable(ingredients))
+                .build();
+        recipe.burnTime = burnTime;
+        recipe.superheated = superheated;
+        return recipe;
+    }));
+
+    // Not known to the constructor, they are set by the codec and readAdditional.
     protected int burnTime;
     protected boolean superheated;
 
-    public LiquidBurningRecipe(LiquidBurningRecipeParams params) {
-        super(TYPE_INFO, params);
-        burnTime = params.getBurnTime();
-        superheated = params.isSuperheated();
+    public LiquidBurningRecipe(ProcessingRecipeParams params) {
+        super(CARecipes.LIQUID_BURNING, params);
     }
 
+    /** Ticks that one bucket burns. */
     public int getBurnTime() {
         return burnTime;
     }
@@ -54,18 +79,18 @@ public class LiquidBurningRecipe extends ProcessingRecipe<FluidRecipeWrapper, Li
     }
 
     @Override
-    public boolean matches(@NotNull FluidRecipeWrapper wrapper, @NotNull Level world) {
-        if (fluidIngredients == null) return false;
-        if (wrapper.fluid == null) return false;
-        return getFluidInput().test(wrapper.fluid);
+    public boolean matches(@NotNull FluidRecipeWrapper wrapper, @NotNull Level level) {
+        FluidIngredient input = getFluidInput();
+        return input.test(wrapper.fluid()) && wrapper.fluid().getAmount() >= input.getRequiredAmount();
     }
 
-    public SizedFluidIngredient getFluidInput() {
-        if (fluidIngredients.isEmpty())
-            throw new IllegalStateException("Filling Recipe has no fluid ingredient!");
+    public FluidIngredient getFluidInput() {
         return fluidIngredients.get(0);
     }
 
+    private List<FluidIngredient> getFluidIngredientList() {
+        return fluidIngredients;
+    }
 
     @Override
     protected int getMaxInputCount() {
@@ -82,60 +107,17 @@ public class LiquidBurningRecipe extends ProcessingRecipe<FluidRecipeWrapper, Li
         return 1;
     }
 
-    @FunctionalInterface
-    public interface Factory<R extends LiquidBurningRecipe> extends ProcessingRecipe.Factory<LiquidBurningRecipeParams, R> {
-        R create(LiquidBurningRecipeParams params);
+    @Override
+    public void writeAdditional(FriendlyByteBuf buffer) {
+        super.writeAdditional(buffer);
+        buffer.writeInt(burnTime);
+        buffer.writeBoolean(superheated);
     }
 
-    public static class Builder<R extends LiquidBurningRecipe> extends ProcessingRecipeBuilder<LiquidBurningRecipeParams, R, LiquidBurningRecipe.Builder<R>> {
-        public Builder(LiquidBurningRecipe.Factory<R> factory, ResourceLocation recipeId) {
-            super(factory, recipeId);
-        }
-
-        @Override
-        protected LiquidBurningRecipeParams createParams() {
-            return new LiquidBurningRecipeParams();
-        }
-
-        @Override
-        public LiquidBurningRecipe.Builder<R> self() {
-            return this;
-        }
-
-
-        public LiquidBurningRecipe.Builder<R> fluid(TagKey<Fluid> fluidTag) {
-            return require(SizedFluidIngredient.of(fluidTag, 1000));
-        }
-
-        public LiquidBurningRecipe.Builder<R> burnTime(int burnTime) {
-            params.burnTime = burnTime;
-            return this;
-        }
-
-        public LiquidBurningRecipe.Builder<R> superheated() {
-            params.superheated = true;
-            return this;
-        }
+    @Override
+    public void readAdditional(FriendlyByteBuf buffer) {
+        super.readAdditional(buffer);
+        burnTime = buffer.readInt();
+        superheated = buffer.readBoolean();
     }
-
-    public static class Serializer<R extends LiquidBurningRecipe> implements RecipeSerializer<R> {
-        private final MapCodec<R> codec;
-        private final StreamCodec<RegistryFriendlyByteBuf, R> streamCodec;
-
-        public Serializer(ProcessingRecipe.Factory<LiquidBurningRecipeParams, R> factory) {
-            this.codec = ProcessingRecipe.codec(factory, LiquidBurningRecipeParams.CODEC);
-            this.streamCodec = ProcessingRecipe.streamCodec(factory, LiquidBurningRecipeParams.STREAM_CODEC);
-        }
-
-        @Override
-        public MapCodec<R> codec() {
-            return codec;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, R> streamCodec() {
-            return streamCodec;
-        }
-    }
-
 }
