@@ -1233,45 +1233,10 @@ def machine_items():
            box((5, -4, 5), (11, -1, 11), post, "post")])
 
 
-def icon():
-    """Mod icon: a coil with a spark, 32x32 drawn at four times the size."""
-    t = Image(32)
-    t.plate(2, 2, 28, 28, BRASS, 3, 2)
-    t.inset(5, 5, 22, 22, STEEL, 1)
-    for x, y in ((3, 3), (28, 3), (3, 28), (28, 28)):
-        t.set(x, y, BRASS[0])
-    t.blit(winding(16, 12, wires=(5, 3, 1)), 8, 10)
-    for y, h in ((8, 2), (22, 2)):
-        t.plate(7, y, 18, h, STEEL, 4)
-    bolt = """
-......kkkkkk
-.....kwyyyk.
-....kwyyyk..
-...kwyyyk...
-..kwyyyk....
-.kwyyyykkkk.
-kwyyyyyyyyk.
-.kkkkyyyyk..
-....kyyyk...
-...kyyok....
-..kyyok.....
-..kyok......
-.kyok.......
-.kok........
-.kk.........
-"""
-    t.map(10, 8, {"k": BRASS[0], "w": ELECTRUM[5], "y": ramp("ffd93b")[0], "o": ramp("f2a51e")[0]}, bolt)
-    large = Image(128)
-    for y in range(128):
-        for x in range(128):
-            large.set(x, y, t.get(x // 4, y // 4))
-    large.save(ASSETS / "icon.png")
-
-
 def main():
     for draw in (alternator, electric_motor, electric_pump, servo_motor, tesla_coil, digital_adapter, redstone_relay,
                  modular_accumulator, copper_wire_casing, portable_energy_interface, liquid_hat, cakes,
-                 biomass_pellet_block, festive_light, capacitor, small_items, cake_items, machine_items, icon):
+                 biomass_pellet_block, festive_light, capacitor, small_items, cake_items, machine_items):
         draw()
     fluid("seed_oil", ramp("b87d12 d99b1c edb62c f7cc4a ffe88c"))
     fluid("bioethanol", ramp("7f9a2c a0bb3c bcd355 d3e479 f0f8b4"))

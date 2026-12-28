@@ -132,9 +132,9 @@ target platform.
 * Artwork that upstream had derived from Create's or Minecraft's protected
   assets was replaced with original files drawn by `scripts/make_art.py`:
   most machine, casing, accumulator, portable interface, liquid hat, cake,
-  biomass pellet block, fluid and item textures, related models, the layered
-  fluid bucket models and the mod icon. See NOTICE for the exact list and for
-  the upstream assets that were kept.
+  biomass pellet block, fluid and item textures and related models, and the
+  layered fluid bucket models. The mod's own upstream icon is kept unchanged.
+  See NOTICE for the exact list and for the upstream assets that were kept.
 * Some models refer to Create's textures by namespace at runtime instead of
   copying them (for example the rolling mill casing).
 * Stale unused models that pointed at never-shipped or renamed textures were

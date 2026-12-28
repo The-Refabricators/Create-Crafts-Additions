@@ -77,7 +77,6 @@ artwork upstream had built from Create's or Minecraft's assets:
     motor item models, entity/liquid_hat, the layered fluid bucket item models,
     the festive small light connector model, the baked servo motor models and
     the biomass pellet block model
-  icon.png (assets/createaddition/icon.png)
 
 These files are original work of this port and are released under the MIT
 licence with it. Some models refer to Create's textures by name at runtime
@@ -91,7 +90,9 @@ are upstream's, redistributed under upstream's MIT grant. This includes the
 barbed wire, connector, electrum block, heater and lightning textures, the
 connector/rod/wire/spool/electrum/overcharged hammer/straw/multimeter item
 textures, the shocking effect icon, the entity textures other than liquid_hat,
-the Ponder schematics and the sound effects listed in LICENSE.
+the mod icon (src/main/resources/icon.png, also shipped as
+assets/createaddition/icon.png and used as .github/logo.png), the Ponder
+schematics and the sound effects listed in LICENSE.
 
 Inherited third-party material in upstream's text
 -------------------------------------------------
