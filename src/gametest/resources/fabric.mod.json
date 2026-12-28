@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "createaddition-gametest",
+  "version": "1.0.0",
+  "name": "Create Crafts & Additions GameTests",
+  "description": "Server tests for Create Crafts & Additions Refabricated. Not part of the released mod.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "com.mrh0.createaddition.gametest.ContentGameTests",
+      "com.mrh0.createaddition.gametest.KineticEnergyGameTests",
+      "com.mrh0.createaddition.gametest.EnergyStorageGameTests",
+      "com.mrh0.createaddition.gametest.WireGameTests",
+      "com.mrh0.createaddition.gametest.MachineGameTests",
+      "com.mrh0.createaddition.gametest.IndustrialForegoingPowerGameTests"
+    ]
+  },
+  "depends": {
+    "createaddition": "*",
+    "fabric-gametest-api-v1": "*"
+  },
+  "suggests": {
+    "industrialforegoing": "*"
+  }
+}

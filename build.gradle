@@ -25,6 +25,7 @@ allprojects {
         testImplementation platform('org.junit:junit-bom:5.11.4')
         testImplementation 'org.junit.jupiter:junit-jupiter'
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+        testImplementation 'net.fabricmc:fabric-loader-junit:0.17.3'
     }
     java.toolchain.languageVersion = JavaLanguageVersion.of(21)
     tasks.withType(JavaCompile).configureEach {
@@ -51,6 +52,15 @@ version = '1.7.2.0+mc1.21.1'
 base.archivesName = 'createaddition-fabric-1.21.1'
 sourceSets.main.resources.srcDir 'src/generated/resources'
 
+// Server tests live in src/gametest and are not part of the released mod.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        enableGameTests = true
+        eula = true
+    }
+}
+
 // Porting Lib and Graft inject interfaces with the same default methods, which javac rejects in every
 // subclass. Graft's mixins add concrete methods at runtime, and this mod calls the lookups directly.
 loom.interfaceInjection.enableDependencyInterfaceInjection = false
@@ -72,4 +82,20 @@ dependencies {
     modCompileOnly('cc.tweaked:cc-tweaked-1.21.1-fabric-api:1.115.1') {
         exclude group: 'net.fabricmc.fabric-api'
     }
+    // Optional, for running the Industrial Foregoing tests: -PifJar=/path/to/industrialforegoing.jar
+    def ifJar = providers.gradleProperty('ifJar')
+    if (ifJar.isPresent()) {
+        modImplementation files(ifJar.get())
+        // Loom does not unpack a file dependency's nested mods; Graft is already this project's.
+        modImplementation files(zipTree(ifJar.get()).matching {
+            include 'META-INF/jars/*.jar'
+            exclude '**/graft-*'
+        }.files)
+    }
+}
+
+// Loom attaches the server GameTests to check. They also run Create's own suite, which has a timing-sensitive
+// contraption test, so a plain build leaves them to `runGameTest`.
+tasks.named('check') {
+    dependsOn = dependsOn.findAll { !(it.toString().toLowerCase().contains('gametest')) }
 }

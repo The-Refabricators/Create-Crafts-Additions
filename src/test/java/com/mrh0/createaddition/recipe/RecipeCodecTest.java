@@ -39,9 +39,10 @@ class RecipeCodecTest {
 
 	@Test
 	void rollingReadsBothOutputFormats() {
-		for (String key : new String[]{"id", "item"}) {
+		// Shipped recipes use Create 6.0.10's flat id, Create 6.0.0's codec nests the stack under item.
+		for (String output : new String[]{"{\"id\":\"minecraft:stick\",\"count\":2}", "{\"item\":{\"id\":\"minecraft:stick\"},\"count\":2}"}) {
 			RollingRecipe recipe = parse(RollingRecipe.CODEC.codec(),
-					"{\"ingredients\":[{\"item\":\"minecraft:iron_ingot\"}],\"results\":[{\"" + key + "\":\"minecraft:stick\",\"count\":2}]}").getOrThrow();
+					"{\"ingredients\":[{\"item\":\"minecraft:iron_ingot\"}],\"results\":[" + output + "]}").getOrThrow();
 			assertEquals(Items.STICK, recipe.getResultStack().getItem());
 			assertEquals(2, recipe.getResultStack().getCount());
 		}
