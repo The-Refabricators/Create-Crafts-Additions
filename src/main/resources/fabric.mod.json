@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "createaddition",
+  "version": "${version}",
+  "name": "Create Crafts & Additions Refabricated",
+  "description": "Unofficial Fabric port of MRH0's Create Crafts & Additions for Create Refabricated.",
+  "authors": ["MRH0"],
+  "contributors": ["The Refabricators"],
+  "contact": { "homepage": "https://github.com/mrh0/createaddition" },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.mrh0.createaddition.CreateAddition"],
+    "client": ["com.mrh0.createaddition.CreateAdditionClient"],
+    "jei_mod_plugin": ["com.mrh0.createaddition.compat.jei.CreateAdditionJEI"]
+  },
+  "mixins": ["createaddition.mixins.json"],
+  "depends": {
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabricloader": ">=0.17.3",
+    "fabric-api": "*",
+    "create": ">=6.0.0.0",
+    "graft": "*",
+    "team_reborn_energy": ">=4.1.0"
+  },
+  "suggests": {
+    "industrialforegoing": "*",
+    "jei": "*",
+    "computercraft": "*"
+  }
+}

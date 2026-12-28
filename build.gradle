@@ -1,0 +1,71 @@
+plugins {
+    id 'fabric-loom' version '1.17.19'
+}
+
+allprojects {
+    apply plugin: 'fabric-loom'
+    group = 'com.mrh0'
+    repositories {
+        mavenLocal { content { includeGroup 'com.simibubi.create' } }
+        maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
+        maven { url = 'https://maven.blamejared.com/'; content { includeGroup 'mezz.jei' } }
+        maven { url = 'https://maven.squiddev.cc/'; content { includeGroup 'cc.tweaked' } }
+        mavenCentral()
+    }
+    dependencies {
+        minecraft "com.mojang:minecraft:${minecraft_version}"
+        mappings loom.officialMojangMappings()
+        modImplementation 'net.fabricmc:fabric-loader:0.17.3'
+        modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1'
+        modImplementation "maven.modrinth:forge-config-api-port:${forge_config_api_port_version}"
+        modImplementation "teamreborn:energy:${energy_version}"
+        implementation 'com.electronwill.night-config:core:3.8.3'
+        implementation 'com.electronwill.night-config:toml:3.8.3'
+        compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+        testImplementation platform('org.junit:junit-bom:5.11.4')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+    java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = 21
+        options.compilerArgs += ['-Xmaxerrs', '2000']
+    }
+    test { useJUnitPlatform() }
+    processResources {
+        inputs.property 'version', provider { project.version.toString() }
+        filesMatching('fabric.mod.json') { expand(version: project.version.toString()) }
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
+    jar { from(projectDir) { include 'LICENSE', 'NOTICE' } }
+}
+
+project(':graft') {
+    group = 'dev.xhyrom'
+    loom.accessWidenerPath = file('src/main/resources/graft.accesswidener')
+    java.withSourcesJar()
+}
+
+version = '1.7.2.0+mc1.21.1'
+base.archivesName = 'createaddition-fabric-1.21.1'
+sourceSets.main.resources.srcDir 'src/generated/resources'
+
+// Use the exact libraries packaged by Create Refabricated, including its patched Porting Lib.
+def createJar = providers.gradleProperty('createJar').map { file(it) }.getOrElse(
+    file("${System.getProperty('user.home')}/.m2/repository/com/simibubi/create/create-fabric-1.21.1/${create_version}/create-fabric-1.21.1-${create_version}.jar"))
+if (!createJar.isFile()) throw new GradleException('Pass -PcreateJar=/path/to/Create-Refabricated.jar or publish Create to Maven Local.')
+def nested = zipTree(createJar).matching {
+    include 'META-INF/jars/*.jar'
+    exclude '**/forgeconfigapiport-*', '**/jsr305-*', '**/core-3.6.*', '**/toml-*'
+}
+dependencies {
+    modImplementation files(createJar)
+    modImplementation files(nested.files)
+    implementation project(path: ':graft', configuration: 'namedElements')
+    include project(':graft')
+    modCompileOnly 'mezz.jei:jei-1.21.1-fabric-api:19.21.0.247'
+    modCompileOnly('cc.tweaked:cc-tweaked-1.21.1-fabric-api:1.115.1') {
+        exclude group: 'net.fabricmc.fabric-api'
+    }
+}
