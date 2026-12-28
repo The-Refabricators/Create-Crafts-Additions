@@ -51,6 +51,10 @@ version = '1.7.2.0+mc1.21.1'
 base.archivesName = 'createaddition-fabric-1.21.1'
 sourceSets.main.resources.srcDir 'src/generated/resources'
 
+// Porting Lib and Graft inject interfaces with the same default methods, which javac rejects in every
+// subclass. Graft's mixins add concrete methods at runtime, and this mod calls the lookups directly.
+loom.interfaceInjection.enableDependencyInterfaceInjection = false
+
 // Use the exact libraries packaged by Create Refabricated, including its patched Porting Lib.
 def createJar = providers.gradleProperty('createJar').map { file(it) }.getOrElse(
     file("${System.getProperty('user.home')}/.m2/repository/com/simibubi/create/create-fabric-1.21.1/${create_version}/create-fabric-1.21.1-${create_version}.jar"))
