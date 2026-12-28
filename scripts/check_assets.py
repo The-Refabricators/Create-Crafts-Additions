@@ -4,7 +4,7 @@
 A reference may be satisfied by this mod, by Graft, by Create or by Minecraft.
 Standard library only. Run from anywhere:
 
-    python3 scripts/check_assets.py [--create DIR] [--classpath FILE] [-v]
+    python3 scripts/check_assets.py --create DIR --classpath FILE [-v]
 
 --create     Create's `src` directory, holding main/resources and generated/resources
 --classpath  file with a ':' separated classpath, holding Minecraft and the libraries
@@ -386,8 +386,8 @@ def own_atlas(res):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--create", type=Path, default=Path("/tmp/opencode/create-600/src"))
-    parser.add_argument("--classpath", type=Path, default=Path("/tmp/opencode/cca-classpath"))
+    parser.add_argument("--create", type=Path, required=True)
+    parser.add_argument("--classpath", type=Path, required=True)
     parser.add_argument("-v", "--verbose", action="store_true", help="also list unused own files")
     args = parser.parse_args()
 

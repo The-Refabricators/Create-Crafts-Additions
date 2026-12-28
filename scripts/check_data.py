@@ -4,7 +4,7 @@
 Checks loader keys, load conditions, ids, tags, recipe formats, fluid amounts, and that every item of this mod can
 still be made. Standard library only. Run from anywhere:
 
-    python3 scripts/check_data.py [--create DIR] [--classpath FILE]
+    python3 scripts/check_data.py --create DIR --classpath FILE
 
 --create     Create's `src` directory, holding main/resources and generated/resources
 --classpath  file with a ':' separated classpath, holding Minecraft and the libraries
@@ -375,8 +375,8 @@ def check_obtainable(recipes, sources):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--create", type=Path, default=Path("/tmp/opencode/create-600/src"))
-    parser.add_argument("--classpath", type=Path, default=Path("/tmp/opencode/cca-classpath"))
+    parser.add_argument("--create", type=Path, required=True)
+    parser.add_argument("--classpath", type=Path, required=True)
     args = parser.parse_args()
     jars = [Path(p) for p in args.classpath.read_text().strip().split(":") if p.endswith(".jar")]
     sources = Sources(args.create, jars)

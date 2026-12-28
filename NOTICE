@@ -1,0 +1,102 @@
+Create Crafts & Additions Refabricated
+======================================
+
+An unofficial Fabric port of Create Crafts & Additions by MRH0.
+
+Based on Create Crafts & Additions 1.7.2, upstream commit
+1c81fab9aaaf157c58e16ad0acbe95c8523cd4e4.
+  Upstream source:  https://github.com/mrh0/createaddition
+  Upstream project: https://modrinth.com/mod/createaddition
+  Upstream licence: MIT, Copyright (c) 2024 MRH (see LICENSE)
+
+This is an UNOFFICIAL port. It is not endorsed by or affiliated with MRH0,
+the Create team, the Fabric project or the authors of Industrial Foregoing.
+Report problems with this port to this repository, not to the upstream project.
+
+Nature of the modifications
+---------------------------
+  - retargeted to Minecraft 1.21.1 on Fabric Loader and Fabric API with Java 21,
+    against Create Refabricated 6.0.0.0, while keeping the createaddition
+    namespace, ids, recipes, config defaults and gameplay
+  - energy and fluids go through the bundled Graft compatibility layer and
+    Team Reborn Energy; Industrial Foregoing is optional
+  - Sable and Simulated integrations and build-time data generation removed;
+    the generated data packs are shipped in converted form
+  - washes of behaviour and resources changed for Fabric; see DIFFERENCES.md
+  - artwork derived from Create's or Minecraft's protected assets was replaced
+    by original artwork drawn by scripts/make_art.py; see Assets below
+
+The port's changes are distributed under the same MIT licence as the original
+work; the full text is in LICENSE. LICENSE also carries upstream's notices for
+its sound effects (pixabay.com and freesound.org, CC0 for the latter).
+
+Bundled libraries
+-----------------
+The release jar carries Graft as a jar-in-jar library:
+  Graft 1.21.1-1.0.0 (LGPL-2.1-only; started from NeoPort by Acula Corporation
+  and derives in part from NeoForge), META-INF/jars/graft-fabric-1.21.1-1.0.0.jar.
+  Graft's LICENSE and NOTICE travel inside that jar, and its source is in
+  the graft/ directory of this repository.
+
+Graft in turn bundles:
+  - Team Reborn Energy 4.1.0 (MIT), META-INF/jars/energy-4.1.0.jar
+  - Forge Config API Port v21.1.6-1.21.1-Fabric, META-INF/jars/
+    forge-config-api-port-v21.1.6-1.21.1-Fabric.jar, with its own licences inside
+
+Create Refabricated (MIT) and its jar-in-jar libraries (Porting Lib, Registrate,
+Flywheel, Ponder and others) are not part of this jar; they are installed as
+the required Create dependency. Fabric API is likewise a separate dependency.
+Industrial Foregoing, JEI and CC:Tweaked are optional and not bundled.
+
+Assets
+------
+Original artwork drawn for this port
+------------------------------------
+scripts/make_art.py deterministically draws, from numbers and shapes in the
+script and without reading any image, the files that took the place of
+artwork upstream had built from Create's or Minecraft's assets:
+
+  textures/block: alternator/alternator, biomass_pellet_block/{bottom,side,top},
+    chocolate_cake/{inner,side,top}, honey_cake/{inner,side,top},
+    connector/festive_light, copper_wire_casing/{block,block_connected},
+    digital_adapter/block, electric_motor/brass_electric_motor,
+    electric_pump/block, modular_accumulator/{block,block_connected,block_top,
+    block_top_connected,gauge}, portable_energy_interface/interface,
+    redstone_relay/{redstone_relay_stone,redstone_relay_stone_on},
+    servo_motor/block, tesla_coil/tesla_coil
+  textures/fluid: seed_oil_{still,flow}, bioethanol_{still,flow}
+  textures/item: bioethanol_bucket_fluid, biomass, biomass_pellet, cake_base,
+    cake_base_baked, capacitor, chocolate_cake, diamond_grit_sandpaper,
+    electrum_sheet, honey_cake, seed_oil_bucket_fluid
+  textures/entity: liquid_hat
+  models: modular_accumulator (block, block_top and gauge/dial models),
+    portable_energy_interface, connector/girder_base, alternator and electric
+    motor item models, entity/liquid_hat, the layered fluid bucket item models,
+    the festive small light connector model, the baked servo motor models and
+    the biomass pellet block model
+  icon.png (assets/createaddition/icon.png)
+
+These files are original work of this port and are released under the MIT
+licence with it. Some models refer to Create's textures by name at runtime
+(for example the rolling mill casing); those textures are not redistributed
+here and come from the installed Create mod.
+
+Upstream assets retained
+------------------------
+The remaining textures, models, sounds, Ponder scenes and most translations
+are upstream's, redistributed under upstream's MIT grant. This includes the
+barbed wire, connector, electrum block, heater and lightning textures, the
+connector/rod/wire/spool/electrum/overcharged hammer/straw/multimeter item
+textures, the shocking effect icon, the entity textures other than liquid_hat,
+the Ponder schematics and the sound effects listed in LICENSE.
+
+Inherited third-party material in upstream's text
+-------------------------------------------------
+As disclosed by the upstream assets' own analysis, some translation lines in
+upstream's lang files were adapted from Create's translations (the Ponder
+scene text for the electric motor, electric pump and portable energy
+interface, the diamond grit sandpaper tooltip, and an old rolling mill tooltip
+in sv_se.json). Those parts originate from Create, whose assets are All Rights
+Reserved by The Create Team / The Creators of Create, and remain under Create's
+terms as they were distributed by upstream. The port has not added to them
+except for one missing status bar key (Wire is obstructed).
