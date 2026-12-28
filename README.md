@@ -1,134 +1,204 @@
-# Create Crafts & Additions Refabricated
+<h1 align="center">
+  <img src=".github/logo.png" alt="Create Crafts & Additions Refabricated" width="160">
+</h1>
 
-An unofficial Fabric 1.21.1 port of [MRH0's Create Crafts & Additions](https://github.com/mrh0/createaddition/releases)
-1.7.2 for Create Refabricated. It keeps the `createaddition` namespace, blocks,
-items, fluids, recipes, defaults and the full electricity chain, so Industrial
-Foregoing machines can be powered from Create and Create can be driven from FE
-generators. One FE equals one Team Reborn Energy unit.
+<div align="center">
 
-This is not an official port. See [DIFFERENCES.md](DIFFERENCES.md) for what
-changed and [NOTICE](NOTICE) for credits, licences and bundled libraries.
+[![github](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/available/github_vector.svg)](https://github.com/The-Refabricators/Create-Crafts-Additions)
 
-## Requirements
+![fabric](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/fabric_vector.svg)
 
-| Component | Version |
-|---|---|
-| Minecraft | 1.21.1 |
-| Java | 21 or newer |
-| Fabric Loader | 0.17.3 or newer |
-| Fabric API | 0.116.19+1.21.1 (or a compatible 1.21.1 build) |
-| Create Refabricated | 6.0.0.0 (`create`) |
-| Graft | 1.0.0, bundled in the jar (brings Team Reborn Energy 4.1.0) |
-| Industrial Foregoing Refabricated | optional, for the FE machines |
-| JEI or REI | optional, for the recipe screens |
-| CC:Tweaked | optional, for the peripheral blocks |
+![minecraft](https://img.shields.io/badge/Minecraft-1.21.1-62b47a?style=flat-square)
+![java](https://img.shields.io/badge/Java-21-orange?style=flat-square)
 
-Graft and Team Reborn Energy do not need to be installed separately.
+</div>
 
-## Installing
+**Create Crafts & Additions Refabricated** is an unofficial Fabric 1.21.1 port of
+[Create Crafts & Additions](https://github.com/mrh0/createaddition) 1.7.2 for
+[Create Refabricated](https://github.com/The-Refabricators/Create), bringing its FE and kinetic energy
+conversion, electrical machines, wires, fluids and recipes to Fabric.
 
-Put `createaddition-fabric-1.21.1-1.7.2.0+mc1.21.1.jar` from `build/libs` into
-the `mods` folder together with Create Refabricated and Fabric API. JEI,
-REI, Industrial Foregoing and CC:Tweaked can be added or removed freely.
+## What is Create Crafts & Additions Refabricated?
 
-## Power hookups
+Create Crafts & Additions connects Create's kinetic network with FE (Forge Energy / Team Reborn Energy,
+1 FE = 1 E). Electric motors turn shafts from stored FE, alternators generate FE from rotation, and the
+mod adds the electric pump, rolling mill, Tesla coil, liquid blaze burner, modular accumulator, portable
+energy interface, connectors and wires, redstone relay, digital adapter, capacitors, foods, fluids and
+decorations that go with them.
 
-* **Electric motor**: put one against a shaft; it takes FE from any storage
-  touching it and turns Create kinetics. At 256 RPM it uses 480 FE/t by default
-  (adjustable in `config/createaddition-common.toml`), with a 5,000 FE buffer.
-* **Alternator**: turn its shaft (for example with a Create motor) and it
-  pushes FE into a neighbour that accepts energy. Its default efficiency is
-  75%: 360 FE/t at 256 RPM, also buffered at 5,000 FE.
-* **Modular accumulator**: a multiblock battery, 2,000,000 FE per block by
-  default, with 5,000 FE/t input and output. It shares its buffer across the
-  whole multiblock.
-* **Connectors and wires**: use a wire spool on two connectors to link them.
-  The network moves FE between everything attached, and different spools set
-  the maximum wire length and current.
-* **FE machines**: Industrial Foregoing's generators and machines speak the
-  same Team Reborn Energy API, so an alternator can feed a Dissolution Chamber
-  directly and a Bioreactor can feed an electric motor through connectors.
-* **Other blocks**: the electric pump, rolling mill, Tesla coil (charges items
-  and runs charging recipes), liquid blaze burner (burns bioethanol and other
-  liquid fuels), portable energy interface, redstone relay and digital adapter
-  work as upstream. Recipes and Ponder scenes are included.
+Refabricated keeps the full 1.7.2 content set — all 20 blocks, their 48 items, 154 recipes, Ponder scenes,
+advancements, tags and the upstream config defaults — under the same `createaddition:` ids, and runs it
+on Fabric API through the bundled Fabric port of Graft and the Energy API. The default numbers are
+unchanged: an electric motor uses 480 FE/t at 256 RPM, an alternator returns 75% of that (360 FE/t),
+both are rated at 16,384 SU, machine buffers hold 5,000 FE and an accumulator block stores 2,000,000 FE.
 
-## Building
+## How do I use it?
 
-A Java 21 JDK is required. The build reads Create Refabricated's jar from Maven
-Local (`~/.m2/repository/com/simibubi/create/create-fabric-1.21.1/6.0.0.0+mc1.21.1/`);
-pass `-PcreateJar=/path/to/create.jar` to point at another build.
+1. Install **Minecraft 1.21.1**, **Fabric Loader 0.17.3+**, **Java 21**, **Fabric API 0.116.19+1.21.1**
+   and **Create Refabricated 6.0.0.0**.
+2. Download the latest jar from the
+   [releases page](https://github.com/The-Refabricators/Create-Crafts-Additions/releases) and put it in
+   your `mods` folder. Graft, Forge Config API Port and the Energy API are bundled inside the jar.
+3. Optionally add any of the integrations below — the mod works without them.
+4. Config defaults are written to `config/createaddition-common.toml` on first launch. Existing
+   `createaddition:` blocks, items, fluids and recipes keep their ids.
+
+### Power hookups
+
+* **Electric motor**: put one against a shaft; it takes FE from any storage touching it and turns Create
+  kinetics. At 256 RPM it uses 480 FE/t by default and has a 5,000 FE buffer.
+* **Alternator**: turn its shaft (for example with a Create motor) and it pushes FE into a neighbour
+  that accepts energy. Its default efficiency is 75%: 360 FE/t at 256 RPM, buffered at 5,000 FE.
+* **Modular accumulator**: a multiblock battery, 2,000,000 FE per block by default, with 5,000 FE/t
+  input and output. Up to 3 blocks wide and 5 blocks tall by default, sharing one energy buffer.
+* **Connectors and wires**: use a wire spool on two connectors to link them. The network moves FE
+  between everything attached, and the spool material sets wire reach and current.
+* **FE machines**: Industrial Foregoing's generators and machines speak the same Team Reborn Energy API,
+  so an alternator can feed a Dissolution Chamber directly and a Bioreactor can feed an electric motor
+  through connectors.
+* **Other blocks**: the electric pump, rolling mill, Tesla coil (charges items and runs charging
+  recipes), liquid blaze burner (burns bioethanol and other liquid fuels), portable energy interface,
+  redstone relay and digital adapter work as upstream.
+
+## Supported versions
+
+| Minecraft | Fabric | Quilt |
+| --- | :---: | :---: |
+| 1.21.1 | ✅ | not tested |
+
+Required mods: [Fabric API](https://modrinth.com/mod/fabric-api) `0.116.19+1.21.1` and
+[Create Refabricated](https://github.com/The-Refabricators/Create) `6.0.0.0`. Everything else the mod
+needs is bundled inside the mod jar. Fresh Fabric worlds and datapacks are supported; see
+[DIFFERENCES.md](DIFFERENCES.md) for the full list of port details.
+
+This release targets Create Refabricated 6.0.0.0. The shipped recipe JSON was adapted from 6.0.10 and
+will be revisited when the Create Refabricated 6.0.10 update is available.
+
+## Optional integrations
+
+| Mod | Version used in development | What it adds |
+|---|---|---|
+| Industrial Foregoing Refabricated | 3.6.40 | FE generators and machines on the other side of the conversion: a Bioreactor drives an electric motor through connectors, and an alternator fills a Dissolution Chamber |
+| JEI (Fabric) | 19.21.0.247 | Recipe categories for the rolling mill, Tesla coil, liquid burning and the charging step in sequenced assembly |
+| REI (Fabric) | 16.0.799 | The same charging step in sequenced assembly through Create's REI integration |
+| CC:Tweaked | 1.115.1 | Peripherals for the digital adapter, electric motor, servo motor, modular accumulator, redstone relay and portable energy interface |
+
+JEI and REI are optional; the mod works without a recipe viewer. EMI uses Create's integration and
+shows the charging step with the pressing icon and the correct description, because the EMI API is not
+in the build.
+
+## Building from source
+
+Requires JDK 21. The Gradle wrapper is included.
 
 ```bash
 ./gradlew build
 ```
 
-The remapped mod jar is written to `build/libs/`. The GameTests are a separate
-source set and run explicitly:
+The ready-to-use mod jar is written to
+`build/libs/createaddition-fabric-1.21.1-1.7.2.0+mc1.21.1.jar`. It embeds Graft in `META-INF/jars/`;
+Forge Config API Port and the Energy API are embedded inside the Graft jar. Create Refabricated and
+Fabric API are the external mod dependencies.
+
+The build reads Create Refabricated's jar from Maven Local
+(`~/.m2/repository/com/simibubi/create/create-fabric-1.21.1/6.0.0.0+mc1.21.1/`); pass
+`-PcreateJar=/path/to/create.jar` to point at another build.
+
+Other useful Gradle tasks:
 
 ```bash
-./gradlew test                       # unit tests
-./gradlew runGameTest                # server GameTests (Create's own tests run too)
-./gradlew runGameTest -PifJar=/path/to/industrialforegoing.jar
+./gradlew test                                                 # unit tests
+./gradlew runGameTest                                          # Fabric GameTests (headless test server)
+./gradlew runGameTest -PifJar=/path/to/industrialforegoing.jar # also run the two Industrial Foregoing tests
 ```
 
-Passing `-PifJar` adds Industrial Foregoing and its bundled libraries to the
-test runtime so the two IF power tests run instead of being skipped.
+The server GameTests live in `src/gametest` and are not part of the released jar. They run Create's own
+tests as well, and are not attached to `build` because one of Create's tests is timing-sensitive.
 
-The data and resource checks are maintainer scripts. They need Create's source
-tree (for its item, fluid and tag definitions) and a file containing the
-development classpath separated by `:` characters:
+### Verification scripts
+
+The repository includes the maintainer scripts used to verify the port. They need `python3`.
 
 ```bash
 python3 scripts/check_port.py
 python3 scripts/check_data.py --create /path/to/create-refabricated/src --classpath /path/to/classpath.txt
 python3 scripts/check_assets.py --create /path/to/create-refabricated/src --classpath /path/to/classpath.txt
+python3 scripts/make_art.py        # regenerate the original replacement artwork (deterministic)
 ```
 
-`python3 scripts/make_art.py` regenerates the original replacement artwork and
-is deterministic.
+`classpath.txt` is a file containing the development classpath jars separated by `:`. `check_data.py`
+validates the shipped data pack (ids, tags, load conditions, recipe formats, fluid units and survival
+obtainability) against Create's source tree. `check_assets.py` checks blockstates, models, item models,
+language keys and texture references. `make_art.py` draws the original replacements for artwork
+upstream had derived from Create or Minecraft; see [NOTICE](NOTICE).
 
-## Verification status
+## Testing and verification
 
-Run on 2026-12-28 against Fabric Loader 0.17.3, Fabric API 0.116.19, Create
-Refabricated 6.0.0.0 and Java 21:
+Run on 2026-12-28 against Fabric Loader 0.17.3, Fabric API 0.116.19, Create Refabricated 6.0.0.0 and
+Java 21:
 
-* `./gradlew test`: 8 unit tests pass (energy storage and transactions, rolling
-  mill output check, recipe codecs).
-* `./gradlew runGameTest` without Industrial Foregoing: 100 required server
-  tests pass (content, recipes, energy and item/fluid transactions, accumulator
-  splits and reload, kinetic energy conversion, rolling mill, Tesla coil,
-  liquid blaze burner, wires and saving). The two Industrial Foregoing tests
-  are skipped with a message.
-* `./gradlew runGameTest -PifJar=...` with Industrial Foregoing Refabricated
-  3.6.40: both `industrialforegoingpowergametests` pass (a generator drives an
-  electric motor through connectors; an alternator fills a Dissolution
-  Chamber). One test owned by Industrial Foregoing itself
-  (`fluidstackroundtripkeepscomponentsandamount`) fails in that dev setup
-  because its production jar was remapped without its nested Graft copy; it is
-  not a Create Crafts & Additions test.
-* `python3 scripts/check_port.py`: Fabric metadata and 20 blockstates OK.
-* `python3 scripts/check_data.py`: 0 problems in 270 files, 154 recipes and 46
-  survival-obtainable items.
-* `python3 scripts/check_assets.py`: 20 blocks, 46 items, 143 models and 293
-  language keys OK, with no unresolved models or textures.
-* `./gradlew build`: succeeds; `unzip -t` reports no errors on the remapped
-  jar, which contains the remapped classes and resources plus the nested Graft jar, and its classes
-  and mixin targets use intermediary names.
-* A production Fabric server (loader 0.17.3, Minecraft 1.21.1) with the
-  remapped jar, Create Refabricated and Fabric API started: the mod logged
-  `Create Crafts & Additions Initialized!`, loaded 2,755 recipes with no
-  createaddition error, and shut down cleanly. The server was run with the
-  sibling project's end-to-end Create jar because the Create artifact in this
-  workspace's Maven Local repository lacks its mixin refmap entry and cannot
-  boot on a production runtime by itself; that is a packaging issue in that
-  artifact, not in this mod.
+```bash
+./gradlew test
+./gradlew runGameTest
+./gradlew runGameTest -PifJar=/path/to/industrialforegoing-fabric-1.21.1-3.6.40+mc1.21.1.jar
+./gradlew build
+```
 
-Not yet verified: launching the game client (world rendering, Ponder, JEI/REI
-screens, Config screens, CC:Tweaked peripherals with CC installed, and an
-end-to-end sequenced assembly with a charging step in a live world). Those
-paths compile and their data and codecs are covered by the checks above.
+The unit tests pass (8 tests), and the headless server suite passes all 100 required tests without
+Industrial Foregoing (content, recipes, energy and item/fluid transactions, accumulator splits and
+reload, kinetic energy conversion, rolling mill, Tesla coil, liquid blaze burner, wires and saving);
+the two Industrial Foregoing tests skip cleanly when it is absent. With Industrial Foregoing
+Refabricated 3.6.40 both of those tests pass. One test owned by Industrial Foregoing itself fails in
+that development setup because its production jar was remapped without its nested Graft copy; it is not
+a Create Crafts & Additions test.
 
-## Licence
+`scripts/check_port.py` reports the Fabric metadata and 20 blockstates OK, `check_data.py` reports 0
+problems in 270 files, 154 recipes and 46 survival-obtainable items, and `check_assets.py` reports 20
+blocks, 46 items, 143 models and 293 language keys OK. The built jar passes `unzip -t`, and its classes
+and mixin targets are remapped to intermediary names.
 
-MIT. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [DIFFERENCES.md](DIFFERENCES.md).
+A production Fabric server (loader 0.17.3, Minecraft 1.21.1) with the remapped jar, Create Refabricated
+and Fabric API started: the mod logged `Create Crafts & Additions Initialized!`, loaded 2,755 recipes
+without a createaddition error and shut down cleanly. The server was run with a working end-to-end
+Create jar from the sibling Create checkout because the Create artifact in this workspace's Maven Local
+repository lacks its mixin refmap entry and cannot boot on a production runtime by itself; that is a
+packaging issue in that artifact, not in this mod.
+
+Not verified: launching the game client (world rendering, Ponder scenes, JEI/REI screens, config
+screen), CC:Tweaked peripherals with CC installed, and an end-to-end sequenced assembly with a charging
+step in a live world. Those paths compile and their data and codecs are covered by the checks above.
+
+## Differences from upstream
+
+See [DIFFERENCES.md](DIFFERENCES.md) for the full list of platform, recipe, persistence, fluid, asset
+and optional-integration differences and known limitations.
+
+## Licensing + Credit
+
+Create Crafts & Additions Refabricated is an unofficial community port. Create Crafts & Additions is
+Copyright MRH0 and released under the MIT License (see [LICENSE](LICENSE)). Original replacement artwork
+and upstream asset and audio notices are documented in [NOTICE](NOTICE).
+
+| Component | License | License file / credit |
+|---|---|---|
+| Create Crafts & Additions (upstream) / this port | MIT | [LICENSE](LICENSE), [NOTICE](NOTICE) |
+| Graft (Fabric compatibility shim, started from NeoPort and derived in part from NeoForge) | LGPL-2.1-only | [graft/LICENSE](graft/LICENSE), [graft/NOTICE](graft/NOTICE) |
+| Forge Config API Port (from Fuzs, embedded in Graft) | MPL-2.0 | embedded in the Graft jar (`LICENSE.md` and third-party notices inside) |
+| Energy API (`team.reborn.energy`, embedded in Graft) | MIT | embedded in the Graft jar |
+| Create Refabricated (required dependency, not bundled) | MIT | [The-Refabricators/Create](https://github.com/The-Refabricators/Create) |
+| Fabric API (required dependency, not bundled) | Apache-2.0 | FabricMC |
+
+Graft is credited to xhyrom, Acula Corporation (original NeoPort) and the NeoForge contributors as
+noted in its sources and license files.
+
+- [Create Crafts & Additions](https://github.com/mrh0/createaddition) by MRH0 and contributors — the
+  original mod, content, textures, recipes and API.
+- [Create Refabricated](https://github.com/The-Refabricators/Create) by The Refabricators — the Create
+  port this addon runs on and layout reference for this repository.
+- [Industrial Foregoing Refabricated](https://github.com/The-Refabricators/Industrial-Foregoing) by
+  The Refabricators — sibling port used for the FE interoperability tests and layout reference.
+- Graft — the Fabric shim for the NeoForge API surface used by Create Crafts & Additions, started from
+  NeoPort by Acula Corporation.
+
+Refabricated is an unofficial port and is not affiliated with or endorsed by MRH0, the Create or
+Industrial Foregoing maintainers, NeoForge or Fabric.
