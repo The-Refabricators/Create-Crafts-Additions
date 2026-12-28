@@ -27,8 +27,11 @@ Nature of the modifications
     by original artwork drawn by scripts/make_art.py; see Assets below
 
 The port's changes are distributed under the same MIT licence as the original
-work; the full text is in LICENSE. LICENSE also carries upstream's notices for
-its sound effects (pixabay.com and freesound.org, CC0 for the latter).
+work; the full text is in LICENSE. Upstream's audio notices are kept below:
+
+This repository includes audio from:
+- pixabay.com LICENSE: https://pixabay.com/service/license-summary/
+- freesound.org LICENSE: https://creativecommons.org/publicdomain/zero/1.0/
 
 Bundled libraries
 -----------------
@@ -100,3 +103,4 @@ in sv_se.json). Those parts originate from Create, whose assets are All Rights
 Reserved by The Create Team / The Creators of Create, and remain under Create's
 terms as they were distributed by upstream. The port has not added to them
 except for one missing status bar key (Wire is obstructed).
+
