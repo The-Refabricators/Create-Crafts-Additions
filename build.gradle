@@ -43,7 +43,7 @@ allprojects {
     jar { from(projectDir) { include 'LICENSE', 'NOTICE' } }
 }
 
-version = '1.7.2.1+mc1.21.1'
+version = '1.7.2.0+mc1.21.1'
 base.archivesName = 'createaddition-fabric-1.21.1'
 sourceSets.main.resources.srcDir 'src/generated/resources'
 

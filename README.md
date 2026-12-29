@@ -94,7 +94,7 @@ Requires JDK 21 and a checkout with submodules (`git clone --recurse-submodules`
 ```
 
 The ready-to-use mod jar is written to
-`build/libs/createaddition-fabric-1.21.1-1.7.2.1+mc1.21.1.jar`. It embeds Graft in `META-INF/jars/`;
+`build/libs/createaddition-fabric-1.21.1-1.7.2.0+mc1.21.1.jar`. It embeds Graft in `META-INF/jars/`;
 Forge Config API Port and the Energy API are embedded inside the Graft jar. Create Refabricated and
 Fabric API are the external mod dependencies.
 
