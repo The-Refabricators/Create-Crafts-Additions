@@ -28,7 +28,8 @@ decorations that go with them.
 
 Refabricated keeps the full 1.7.2 content set — all 20 blocks, their 48 items, 154 recipes, Ponder scenes,
 advancements, tags and the upstream config defaults — under the same `createaddition:` ids, and runs it
-on Fabric API through the bundled Fabric port of Graft and the Energy API. The default numbers are
+on Fabric API through the shared [Graft](https://github.com/The-Refabricators/Graft) compatibility layer
+and the Energy API. The default numbers are
 unchanged: an electric motor uses 480 FE/t at 256 RPM, an alternator returns 75% of that (360 FE/t),
 both are rated at 16,384 SU, machine buffers hold 5,000 FE and an accumulator block stores 2,000,000 FE.
 
@@ -89,7 +90,8 @@ in the build.
 
 ## Building from source
 
-Requires JDK 21. The Gradle wrapper is included.
+Requires JDK 21 and a checkout with submodules (`git clone --recurse-submodules`, or
+`git submodule update --init --recursive`). The Gradle wrapper is included.
 
 ```bash
 ./gradlew build
@@ -182,7 +184,7 @@ and upstream asset and audio notices are documented in [NOTICE](NOTICE).
 | Component | License | License file / credit |
 |---|---|---|
 | Create Crafts & Additions (upstream) / this port | MIT | [LICENSE](LICENSE), [NOTICE](NOTICE) |
-| Graft (Fabric compatibility shim, started from NeoPort and derived in part from NeoForge) | LGPL-2.1-only | [graft/LICENSE](graft/LICENSE), [graft/NOTICE](graft/NOTICE) |
+| Graft (Fabric compatibility shim, started from NeoPort and derived in part from NeoForge) | LGPL-2.1-only | [Graft repository](https://github.com/The-Refabricators/Graft), [LICENSE](https://github.com/The-Refabricators/Graft/blob/port/fabric/1.21.1/LICENSE), [NOTICE](https://github.com/The-Refabricators/Graft/blob/port/fabric/1.21.1/NOTICE) |
 | Forge Config API Port (from Fuzs, embedded in Graft) | MPL-2.0 | embedded in the Graft jar (`LICENSE.md` and third-party notices inside) |
 | Energy API (`team.reborn.energy`, embedded in Graft) | MIT | embedded in the Graft jar |
 | Create Refabricated (required dependency, not bundled) | MIT | [The-Refabricators/Create](https://github.com/The-Refabricators/Create) |
@@ -197,8 +199,9 @@ noted in its sources and license files.
   port this addon runs on and layout reference for this repository.
 - [Industrial Foregoing Refabricated](https://github.com/The-Refabricators/Industrial-Foregoing) by
   The Refabricators — sibling port used for the FE interoperability tests and layout reference.
-- Graft — the Fabric shim for the NeoForge API surface used by Create Crafts & Additions, started from
-  NeoPort by Acula Corporation.
+- [Graft](https://github.com/The-Refabricators/Graft) — the shared Fabric shim for the NeoForge API
+  surface used by Create Crafts & Additions and Industrial Foregoing, started from NeoPort by Acula
+  Corporation.
 
 Refabricated is an unofficial port and is not affiliated with or endorsed by MRH0, the Create or
 Industrial Foregoing maintainers, NeoForge or Fabric.

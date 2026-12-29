@@ -3,6 +3,7 @@ plugins {
 }
 
 allprojects {
+    if (name == 'graft') return
     apply plugin: 'fabric-loom'
     group = 'com.mrh0'
     repositories {
@@ -40,12 +41,6 @@ allprojects {
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     }
     jar { from(projectDir) { include 'LICENSE', 'NOTICE' } }
-}
-
-project(':graft') {
-    group = 'dev.xhyrom'
-    loom.accessWidenerPath = file('src/main/resources/graft.accesswidener')
-    java.withSourcesJar()
 }
 
 version = '1.7.2.0+mc1.21.1'

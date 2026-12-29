@@ -8,8 +8,11 @@ target platform.
 ## Platform and dependencies
 
 * Fabric Loader, Fabric API and Fabric Transfer instead of NeoForge capabilities.
-  Energy, fluids and items use the bundled Graft 1.0.0 compatibility layer and
-  Team Reborn Energy 4.1.0 (1 E = 1 FE).
+  Energy, fluids and items use the shared Graft 1.0.0 compatibility layer
+  ([The-Refabricators/Graft](https://github.com/The-Refabricators/Graft), git
+  submodule at `graft/`, bundled into the jar) and Team Reborn Energy 4.1.0
+  (1 E = 1 FE). Source builds need the submodule checked out
+  (`git clone --recurse-submodules` or `git submodule update --init --recursive`).
 * Configuration uses Forge Config API Port. Defaults are unchanged (alternator
   efficiency 0.75, 480 FE/t at 256 RPM, 16,384 SU, 5,000 FE machine buffers,
   2,000,000 FE per accumulator block, and so on).

@@ -38,8 +38,9 @@ Bundled libraries
 The release jar carries Graft as a jar-in-jar library:
   Graft 1.21.1-1.0.0 (LGPL-2.1-only; started from NeoPort by Acula Corporation
   and derives in part from NeoForge), META-INF/jars/graft-fabric-1.21.1-1.0.0.jar.
-  Graft's LICENSE and NOTICE travel inside that jar, and its source is in
-  the graft/ directory of this repository.
+  Graft's LICENSE and NOTICE travel inside that jar, and its source is
+  maintained in the shared repository https://github.com/The-Refabricators/Graft
+  (checked out as the graft/ git submodule of this repository).
 
 Graft in turn bundles:
   - Team Reborn Energy 4.1.0 (MIT), META-INF/jars/energy-4.1.0.jar
