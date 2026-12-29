@@ -1,0 +1,76 @@
+name: Build
+
+on:
+  - push
+  - pull_request
+
+jobs:
+  gradle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # Create Refabricated's 6.0.10 API is not in a release yet; build the branch until it is.
+      - name: Checkout Create Refabricated
+        uses: actions/checkout@v4
+        with:
+          repository: The-Refabricators/Create
+          ref: port/fabric/1.21.1
+          path: create-refabricated
+          fetch-depth: 1
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Create Refabricated
+        working-directory: create-refabricated
+        run: ./gradlew build -x test --console=plain
+
+      - name: Find Create Refabricated jar
+        id: create-jar
+        run: |
+          set -euo pipefail
+          jar=$(find create-refabricated/build/libs -maxdepth 1 -name 'create-fabric-*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' | head -n1)
+          if [ -z "$jar" ]; then
+            echo "No Create Refabricated jar found"
+            exit 1
+          fi
+          echo "path=$PWD/$jar" >> "$GITHUB_OUTPUT"
+          echo "$jar"
+
+      - name: Check port metadata
+        run: python3 scripts/check_port.py
+
+      - name: Build
+        run: ./gradlew build -PcreateJar="${{ steps.create-jar.outputs.path }}" --console=plain
+
+      - name: Verify built mod jar
+        run: |
+          set -euo pipefail
+          jar=$(find build/libs -maxdepth 1 -name 'createaddition-fabric-*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' | head -n1)
+          if [ -z "$jar" ]; then
+            echo "No built mod jar found"
+            exit 1
+          fi
+          echo "$jar"
+          unzip -t "$jar" >/dev/null
+          unzip -l "$jar" | grep -q 'META-INF/jars/'
+
+      - name: Upload built mod jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: mod-jar
+          path: |
+            build/libs/createaddition-fabric-*.jar
+            !build/libs/*-sources.jar
+            !build/libs/*-dev.jar
+          if-no-files-found: error
