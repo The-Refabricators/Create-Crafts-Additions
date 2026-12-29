@@ -1,13 +1,17 @@
 package com.mrh0.createaddition.gametest;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import com.mrh0.createaddition.CreateAddition;
 import com.mrh0.createaddition.config.CommonConfig;
 import com.mrh0.createaddition.index.CABlocks;
 import com.mrh0.createaddition.index.CAItems;
+import com.mrh0.createaddition.recipe.charging.ChargingRecipe;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
+import com.simibubi.create.content.processing.sequenced.SequencedRecipe;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -181,6 +185,20 @@ public class ContentGameTests implements FabricGameTest {
 		ItemStack craftedMill = ctx.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, mill, ctx.getLevel())
 				.map(recipe -> recipe.value().assemble(mill, ctx.getLevel().registryAccess())).orElse(ItemStack.EMPTY);
 		ctx.assertTrue(craftedMill.is(CABlocks.ROLLING_MILL.asItem()), "The rolling mill pattern crafts " + craftedMill);
+		ctx.succeed();
+	}
+
+	/** Create 6.0.10 reads assembly steps with its generic recipe codec, so charging must round-trip there. */
+	@GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+	public void chargingIsReadableAsSequencedAssemblyStep(GameTestHelper ctx) {
+		String json = "{\"type\":\"createaddition:charging\",\"energy\":4000,\"max_charge_rate\":200,"
+				+ "\"ingredients\":[{\"item\":\"minecraft:iron_ingot\"}],\"results\":[{\"id\":\"minecraft:stick\"}]}";
+		SequencedRecipe<?> step = SequencedRecipe.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow();
+		ctx.assertTrue(step.getRecipe() instanceof ChargingRecipe, "The step is not a charging recipe: " + step.getRecipe());
+		ctx.assertTrue(((ChargingRecipe) step.getRecipe()).getEnergy() == 4000, "The step lost its energy cost");
+		JsonElement written = SequencedRecipe.CODEC.encodeStart(JsonOps.INSTANCE, step).getOrThrow();
+		ctx.assertTrue("createaddition:charging".equals(written.getAsJsonObject().get("type").getAsString()),
+				"The step was written as " + written);
 		ctx.succeed();
 	}
 

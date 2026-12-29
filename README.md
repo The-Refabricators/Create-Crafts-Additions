@@ -36,7 +36,7 @@ both are rated at 16,384 SU, machine buffers hold 5,000 FE and an accumulator bl
 ## How do I use it?
 
 1. Install **Minecraft 1.21.1**, **Fabric Loader 0.17.3+**, **Java 21**, **Fabric API 0.116.19+1.21.1**
-   and **Create Refabricated 6.0.0.0**.
+   and **Create Refabricated** with the Create 6.0.10 recipe API.
 2. Download the latest jar from the
    [releases page](https://github.com/The-Refabricators/Create-Crafts-Additions/releases) and put it in
    your `mods` folder. Graft, Forge Config API Port and the Energy API are bundled inside the jar.
@@ -68,12 +68,13 @@ both are rated at 16,384 SU, machine buffers hold 5,000 FE and an accumulator bl
 | 1.21.1 | ✅ | not tested |
 
 Required mods: [Fabric API](https://modrinth.com/mod/fabric-api) `0.116.19+1.21.1` and
-[Create Refabricated](https://github.com/The-Refabricators/Create) `6.0.0.0`. Everything else the mod
-needs is bundled inside the mod jar. Fresh Fabric worlds and datapacks are supported; see
-[DIFFERENCES.md](DIFFERENCES.md) for the full list of port details.
+[Create Refabricated](https://github.com/The-Refabricators/Create) with the Create 6.0.10 recipe API
+(the merged `port/fabric/1.21.1` build; its version string is `6.0.0.0` until Create bumps it to
+`6.0.10`). Everything else the mod needs is bundled inside the mod jar. Fresh Fabric worlds and
+datapacks are supported; see [DIFFERENCES.md](DIFFERENCES.md) for the full list of port details.
 
-This release targets Create Refabricated 6.0.0.0. The shipped recipe JSON was adapted from 6.0.10 and
-will be revisited when the Create Refabricated 6.0.10 update is available.
+This release is for Create 6.0.10. The previous addon release `v1.21.1-1.7.2.0` is for the old Create
+6.0.0.0 build.
 
 ## Optional integrations
 
@@ -98,15 +99,16 @@ Requires JDK 21 and a checkout with submodules (`git clone --recurse-submodules`
 ```
 
 The ready-to-use mod jar is written to
-`build/libs/createaddition-fabric-1.21.1-1.7.2.0+mc1.21.1.jar`. It embeds Graft in `META-INF/jars/`;
+`build/libs/createaddition-fabric-1.21.1-1.7.2.1+mc1.21.1.jar`. It embeds Graft in `META-INF/jars/`;
 Forge Config API Port and the Energy API are embedded inside the Graft jar. Create Refabricated and
 Fabric API are the external mod dependencies.
 
-The build reads Create Refabricated's jar from Maven Local
-(`~/.m2/repository/com/simibubi/create/create-fabric-1.21.1/6.0.0.0+mc1.21.1/`); pass
-`-PcreateJar=/path/to/create.jar` to point at another build.
+The build needs a Create Refabricated jar with the Create 6.0.10 recipe API; pass
+`-PcreateJar=/path/to/create-fabric.jar`. Without it Gradle looks in Maven Local
+(`~/.m2/repository/com/simibubi/create/create-fabric-1.21.1/6.0.0.0+mc1.21.1/`) and refuses older
+6.0.0.0 jars.
 
-Other useful Gradle tasks:
+Other useful Gradle tasks (each takes `-PcreateJar=/path/to/create.jar`):
 
 ```bash
 ./gradlew test                                                 # unit tests
@@ -136,35 +138,33 @@ upstream had derived from Create or Minecraft; see [NOTICE](NOTICE).
 
 ## Testing and verification
 
-Run on 2026-12-28 against Fabric Loader 0.17.3, Fabric API 0.116.19, Create Refabricated 6.0.0.0 and
-Java 21:
+Run on 2026-12-29 against Fabric Loader 0.17.3, Fabric API 0.116.19, Create Refabricated's Create
+6.0.10 build and Java 21:
 
 ```bash
-./gradlew test
-./gradlew runGameTest
-./gradlew runGameTest -PifJar=/path/to/industrialforegoing-fabric-1.21.1-3.6.40+mc1.21.1.jar
-./gradlew build
+./gradlew test -PcreateJar=/path/to/create.jar
+./gradlew runGameTest -PcreateJar=/path/to/create.jar
+./gradlew runGameTest -PcreateJar=/path/to/create.jar -PifJar=/path/to/industrialforegoing-fabric-1.21.1-3.6.40+mc1.21.1.jar
+./gradlew build -PcreateJar=/path/to/create.jar
 ```
 
-The unit tests pass (8 tests), and the headless server suite passes all 100 required tests without
+The unit tests pass (8 tests), and the headless server suite passes all 101 required tests without
 Industrial Foregoing (content, recipes, energy and item/fluid transactions, accumulator splits and
-reload, kinetic energy conversion, rolling mill, Tesla coil, liquid blaze burner, wires and saving);
-the two Industrial Foregoing tests skip cleanly when it is absent. With Industrial Foregoing
-Refabricated 3.6.40 both of those tests pass. One test owned by Industrial Foregoing itself fails in
-that development setup because its production jar was remapped without its nested Graft copy; it is not
-a Create Crafts & Additions test.
+reload, kinetic energy conversion, rolling mill, Tesla coil, liquid blaze burner, wires, saving and
+charging as a sequenced assembly step); the two Industrial Foregoing tests skip cleanly when it is
+absent. With Industrial Foregoing Refabricated 3.6.40 both addon tests passed on the previous Create
+6.0.0.0 test run. On Create 6.0.10 the combined run currently stops early inside Industrial Foregoing's
+own `fluidstackroundtripkeepscomponentsandamount` test (a Graft dev-remapping `NoSuchMethodError` in
+that mod), so the two addon tests were not reached; that failure is not in Create Crafts & Additions.
 
 `scripts/check_port.py` reports the Fabric metadata and 20 blockstates OK, `check_data.py` reports 0
 problems in 270 files, 154 recipes and 46 survival-obtainable items, and `check_assets.py` reports 20
 blocks, 46 items, 143 models and 293 language keys OK. The built jar passes `unzip -t`, and its classes
 and mixin targets are remapped to intermediary names.
 
-A production Fabric server (loader 0.17.3, Minecraft 1.21.1) with the remapped jar, Create Refabricated
-and Fabric API started: the mod logged `Create Crafts & Additions Initialized!`, loaded 2,755 recipes
-without a createaddition error and shut down cleanly. The server was run with a working end-to-end
-Create jar from the sibling Create checkout because the Create artifact in this workspace's Maven Local
-repository lacks its mixin refmap entry and cannot boot on a production runtime by itself; that is a
-packaging issue in that artifact, not in this mod.
+A production Fabric server (loader 0.17.3, Minecraft 1.21.1) with the remapped jar, the merged Create
+6.0.10 build and Fabric API started: the mod logged `Create Crafts & Additions Initialized!`, loaded
+2,755 recipes without a createaddition error and shut down cleanly.
 
 Not verified: launching the game client (world rendering, Ponder scenes, JEI/REI screens, config
 screen), CC:Tweaked peripherals with CC installed, and an end-to-end sequenced assembly with a charging

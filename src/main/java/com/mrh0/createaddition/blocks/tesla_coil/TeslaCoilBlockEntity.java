@@ -246,7 +246,7 @@ public class TeslaCoilBlockEntity extends AbstractElectricBlockEntity implements
 				TransportedItemStack remainingStack = transported.copy();
 				remainingStack.stack.shrink(1);
 				List<TransportedItemStack> outList = new ArrayList<>();
-				for(ItemStack out : recipe.rollResults()) {
+				for(ItemStack out : recipe.rollResults(this.getLevel().random)) {
 					TransportedItemStack result = transported.copy();
 					result.stack = out;
 					outList.add(result);

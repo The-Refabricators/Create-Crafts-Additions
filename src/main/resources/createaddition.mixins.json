@@ -7,8 +7,7 @@
         "BaseFireBlockMixin",
         "FireBlockInvoker",
         "FireBlockMixin",
-        "FlowingFluidMixin",
-        "SequencedRecipeMixin"
+        "FlowingFluidMixin"
     ],
     "minVersion": "0.8.5"
 }

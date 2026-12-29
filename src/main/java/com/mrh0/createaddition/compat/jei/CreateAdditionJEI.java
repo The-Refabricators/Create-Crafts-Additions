@@ -71,9 +71,10 @@ public class CreateAdditionJEI implements IModPlugin {
 		//registration.addRecipeCatalyst(new ItemStack(CAItems.DIAMOND_GRIT_SANDPAPER.get()), new ResourceLocation(Create.ID, "deploying"));
 	}
 
-	private static <T extends ProcessingRecipe<?>> void addCategory(CARecipes.Info<T> info, Class<T> recipeClass, ItemLike machine, CreateRecipeCategory.Factory<T> factory) {
+	private static <T extends ProcessingRecipe<?, ?>> void addCategory(CARecipes.Info<T> info, Class<T> recipeClass, ItemLike machine, CreateRecipeCategory.Factory<T> factory) {
+		RecipeType<RecipeHolder<T>> recipeType = RecipeType.createRecipeHolderType(info.id());
 		ALL.add(factory.create(new CreateRecipeCategory.Info<>(
-				new RecipeType<>(info.id(), recipeClass),
+				recipeType,
 				Component.translatable(info.id().getNamespace() + ".recipe." + info.id().getPath()),
 				new EmptyBackground(177, 53),
 				new ItemIcon(() -> new ItemStack(machine)),
@@ -82,7 +83,7 @@ public class CreateAdditionJEI implements IModPlugin {
 	}
 
 	@SuppressWarnings("unchecked")
-	private static <T extends ProcessingRecipe<?>> List<RecipeHolder<T>> recipes(net.minecraft.world.item.crafting.RecipeType<T> type) {
+	private static <T extends ProcessingRecipe<?, ?>> List<RecipeHolder<T>> recipes(net.minecraft.world.item.crafting.RecipeType<T> type) {
 		List<RecipeHolder<T>> recipes = new ArrayList<>();
 		CreateJEI.consumeTypedRecipes(recipe -> recipes.add((RecipeHolder<T>) recipe), type);
 		return recipes;

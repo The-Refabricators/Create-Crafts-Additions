@@ -43,7 +43,7 @@ allprojects {
     jar { from(projectDir) { include 'LICENSE', 'NOTICE' } }
 }
 
-version = '1.7.2.0+mc1.21.1'
+version = '1.7.2.1+mc1.21.1'
 base.archivesName = 'createaddition-fabric-1.21.1'
 sourceSets.main.resources.srcDir 'src/generated/resources'
 
@@ -64,6 +64,11 @@ loom.interfaceInjection.enableDependencyInterfaceInjection = false
 def createJar = providers.gradleProperty('createJar').map { file(it) }.getOrElse(
     file("${System.getProperty('user.home')}/.m2/repository/com/simibubi/create/create-fabric-1.21.1/${create_version}/create-fabric-1.21.1-${create_version}.jar"))
 if (!createJar.isFile()) throw new GradleException('Pass -PcreateJar=/path/to/Create-Refabricated.jar or publish Create to Maven Local.')
+// Create 6.0.10 moved the recipe factory out of ProcessingRecipeBuilder.
+new java.util.zip.ZipFile(createJar).withCloseable { jar ->
+    if (jar.getEntry('com/simibubi/create/content/processing/recipe/ProcessingRecipe$Factory.class') == null)
+        throw new GradleException("Create Refabricated with the Create 6.0.10 recipe API is required, but ${createJar} is an older 6.0.0.0 build. Pass -PcreateJar=/path/to/create-fabric.jar.")
+}
 def nested = zipTree(createJar).matching {
     include 'META-INF/jars/*.jar'
     exclude '**/forgeconfigapiport-*', '**/jsr305-*', '**/core-3.6.*', '**/toml-*'

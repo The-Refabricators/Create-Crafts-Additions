@@ -9,6 +9,7 @@ import com.mrh0.createaddition.index.CARecipes;
 import com.mrh0.createaddition.recipe.charging.ChargingRecipe;
 import com.mrh0.createaddition.recipe.liquid_burning.LiquidBurningRecipe;
 import com.mrh0.createaddition.recipe.rolling.RollingRecipe;
+import com.simibubi.create.content.processing.sequenced.IAssemblyRecipe;
 import com.simibubi.create.content.processing.sequenced.SequencedRecipe;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
@@ -32,8 +33,20 @@ class RecipeCodecTest {
 		return codec.parse(JsonOps.INSTANCE, element);
 	}
 
+	private static Codec<RollingRecipe> rollingCodec() {
+		return CARecipes.ROLLING.serializer().codec().codec();
+	}
+
+	private static Codec<ChargingRecipe> chargingCodec() {
+		return CARecipes.CHARGING.serializer().codec().codec();
+	}
+
+	private static Codec<LiquidBurningRecipe> burningCodec() {
+		return CARecipes.LIQUID_BURNING.serializer().codec().codec();
+	}
+
 	private static long burnedDroplets(String ingredient) {
-		return parse(LiquidBurningRecipe.CODEC.codec(), "{\"burn_time\":10,\"ingredients\":[" + ingredient + "],\"results\":[]}")
+		return parse(burningCodec(), "{\"burn_time\":10,\"ingredients\":[" + ingredient + "],\"results\":[]}")
 				.getOrThrow().getFluidInput().getRequiredAmount();
 	}
 
@@ -41,7 +54,7 @@ class RecipeCodecTest {
 	void rollingReadsBothOutputFormats() {
 		// Shipped recipes use Create 6.0.10's flat id, Create 6.0.0's codec nests the stack under item.
 		for (String output : new String[]{"{\"id\":\"minecraft:stick\",\"count\":2}", "{\"item\":{\"id\":\"minecraft:stick\"},\"count\":2}"}) {
-			RollingRecipe recipe = parse(RollingRecipe.CODEC.codec(),
+			RollingRecipe recipe = parse(rollingCodec(),
 					"{\"ingredients\":[{\"item\":\"minecraft:iron_ingot\"}],\"results\":[" + output + "]}").getOrThrow();
 			assertEquals(Items.STICK, recipe.getResultStack().getItem());
 			assertEquals(2, recipe.getResultStack().getCount());
@@ -50,8 +63,8 @@ class RecipeCodecTest {
 
 	@Test
 	void recipesWithoutInputOrOutputAreRejected() {
-		assertTrue(parse(RollingRecipe.CODEC.codec(), "{\"ingredients\":[],\"results\":[{\"id\":\"minecraft:stick\"}]}").isError());
-		assertTrue(parse(RollingRecipe.CODEC.codec(), "{\"ingredients\":[{\"item\":\"minecraft:iron_ingot\"}],\"results\":[]}").isError());
+		assertTrue(parse(rollingCodec(), "{\"ingredients\":[],\"results\":[{\"id\":\"minecraft:stick\"}]}").isError());
+		assertTrue(parse(rollingCodec(), "{\"ingredients\":[{\"item\":\"minecraft:iron_ingot\"}],\"results\":[]}").isError());
 	}
 
 	@Test
@@ -68,15 +81,20 @@ class RecipeCodecTest {
 	}
 
 	@Test
-	void sequencedAssemblyAcceptsCharging() {
-		Codec<SequencedRecipe<?>> onlyCharging = CARecipes.withCharging(Codec.STRING.flatXmap(
-				name -> DataResult.error(() -> "not a Create step"), step -> DataResult.error(() -> "not a Create step")));
-		SequencedRecipe<?> step = parse(onlyCharging, "{\"type\":\"createaddition:charging\",\"energy\":4000,\"max_charge_rate\":200,"
+	void chargingWorksAsSequencedAssemblyStep() {
+		ChargingRecipe recipe = parse(chargingCodec(), "{\"energy\":4000,\"max_charge_rate\":200,"
 				+ "\"ingredients\":[{\"item\":\"minecraft:iron_ingot\"}],\"results\":[{\"id\":\"minecraft:stick\"}]}").getOrThrow();
-		assertEquals(4000, assertInstanceOf(ChargingRecipe.class, step.getRecipe()).getEnergy());
+		assertEquals(4000, recipe.getEnergy());
+		assertEquals(200, recipe.getMaxChargeRate());
+		assertEquals(Items.STICK, recipe.getResultStack().getItem());
+		assertInstanceOf(IAssemblyRecipe.class, recipe);
 
-		JsonElement written = onlyCharging.encodeStart(JsonOps.INSTANCE, step).getOrThrow();
-		assertEquals("createaddition:charging", written.getAsJsonObject().get("type").getAsString());
-		assertTrue(parse(onlyCharging, "{\"type\":\"create:pressing\"}").isError());
+		SequencedRecipe<ChargingRecipe> step = new SequencedRecipe<>(recipe);
+		assertEquals(recipe, step.getRecipe());
+
+		JsonElement written = chargingCodec().encodeStart(JsonOps.INSTANCE, recipe).getOrThrow();
+		assertEquals(4000, written.getAsJsonObject().get("energy").getAsInt());
+		assertEquals("minecraft:stick", written.getAsJsonObject().getAsJsonArray("results").get(0)
+				.getAsJsonObject().get("id").getAsString());
 	}
 }

@@ -1,23 +1,16 @@
 package com.mrh0.createaddition.recipe.charging;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mrh0.createaddition.CreateAddition;
 import com.mrh0.createaddition.compat.jei.ChargingAssemblySubCategory;
 import com.mrh0.createaddition.compat.jei.ReiChargingAssemblySubCategory;
 import com.mrh0.createaddition.index.CABlocks;
 import com.mrh0.createaddition.index.CARecipes;
-import com.mrh0.createaddition.recipe.CARecipeSerializer;
 import com.mrh0.createaddition.util.Util;
 import com.simibubi.create.compat.recipeViewerCommon.SequencedAssemblySubCategoryType;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder.ProcessingRecipeParams;
 import com.simibubi.create.content.processing.sequenced.IAssemblyRecipe;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -28,33 +21,27 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 import java.util.Set;
 
-public class ChargingRecipe extends ProcessingRecipe<SingleRecipeInput> implements IAssemblyRecipe {
-    public static final MapCodec<ChargingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            CARecipeSerializer.INGREDIENTS.forGetter(ChargingRecipe::getIngredients),
-            CARecipeSerializer.RESULTS.forGetter(ChargingRecipe::getRollableResults),
-            Codec.INT.fieldOf("energy").forGetter(ChargingRecipe::getEnergy),
-            Codec.INT.fieldOf("max_charge_rate").forGetter(ChargingRecipe::getMaxChargeRate)
-    ).apply(instance, (ingredients, results, energy, maxChargeRate) -> {
-        ChargingRecipe recipe = new ProcessingRecipeBuilder<>(ChargingRecipe::new, CARecipes.CHARGING.id())
-                .withItemIngredients(CARecipeSerializer.mutable(ingredients))
-                .withItemOutputs(CARecipeSerializer.mutable(results))
-                .build();
-        recipe.energy = energy;
-        recipe.maxChargeRate = maxChargeRate;
-        return recipe;
-    }));
-
-    // Not known to the constructor, they are set by the codec and readAdditional.
+public class ChargingRecipe extends ProcessingRecipe<SingleRecipeInput, ChargingRecipeParams> implements IAssemblyRecipe {
     public int energy;
     public int maxChargeRate;
 
-    public ChargingRecipe(ProcessingRecipeParams params) {
+    public ChargingRecipe(ChargingRecipeParams params) {
         super(CARecipes.CHARGING, params);
+        energy = params.getEnergy();
+        maxChargeRate = params.getMaxChargeRate();
     }
 
     @Override
     public boolean matches(SingleRecipeInput input, Level level) {
         return ingredients.get(0).test(input.item());
+    }
+
+    @Override
+    public java.util.List<String> validate() {
+        java.util.List<String> errors = new java.util.ArrayList<>(super.validate());
+        if (ingredients.isEmpty()) errors.add("Recipe has no ingredients");
+        if (results.isEmpty()) errors.add("Recipe has no results");
+        return errors;
     }
 
     @Override
@@ -77,20 +64,6 @@ public class ChargingRecipe extends ProcessingRecipe<SingleRecipeInput> implemen
 
     public ItemStack getResultStack() {
         return getRollableResults().getFirst().getStack();
-    }
-
-    @Override
-    public void writeAdditional(FriendlyByteBuf buffer) {
-        super.writeAdditional(buffer);
-        buffer.writeInt(energy);
-        buffer.writeInt(maxChargeRate);
-    }
-
-    @Override
-    public void readAdditional(FriendlyByteBuf buffer) {
-        super.readAdditional(buffer);
-        energy = buffer.readInt();
-        maxChargeRate = buffer.readInt();
     }
 
     @Override

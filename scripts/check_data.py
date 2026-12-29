@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find data JSON that Create Refabricated 6.0.0.0 on Fabric would reject or silently ignore.
+"""Find data JSON that Create Refabricated 6.0.10 on Fabric would reject or silently ignore.
 
 Checks loader keys, load conditions, ids, tags, recipe formats, fluid amounts, and that every item of this mod can
 still be made. Standard library only. Run from anywhere:

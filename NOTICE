@@ -16,7 +16,7 @@ Report problems with this port to this repository, not to the upstream project.
 Nature of the modifications
 ---------------------------
   - retargeted to Minecraft 1.21.1 on Fabric Loader and Fabric API with Java 21,
-    against Create Refabricated 6.0.0.0, while keeping the createaddition
+    against Create Refabricated with Create 6.0.10 support, while keeping the createaddition
     namespace, ids, recipes, config defaults and gameplay
   - energy and fluids go through the bundled Graft compatibility layer and
     Team Reborn Energy; Industrial Foregoing is optional

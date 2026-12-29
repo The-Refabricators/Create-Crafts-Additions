@@ -1,1 +1,1 @@
-Fabric 1.21.1 port of Create Crafts & Additions 1.7.2. Requires Fabric API 0.116.19+1.21.1 and Create Refabricated 6.0.0.0; Graft, Forge Config API Port and the Energy API are bundled.
+Fabric 1.21.1 port of Create Crafts & Additions 1.7.2, updated for the Create 6.0.10 recipe API. Requires Fabric API 0.116.19+1.21.1 and a Create Refabricated build with Create 6.0.10 support; Graft, Forge Config API Port and the Energy API are bundled.

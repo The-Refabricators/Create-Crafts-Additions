@@ -1,9 +1,9 @@
 # Differences from upstream 1.7.2
 
 This port keeps the gameplay of Create Crafts & Additions 1.7.2 for Create
-6.0.10 on NeoForge, but moves it to Fabric 1.21.1 and Create Refabricated
-6.0.0.0. The differences below are intentional or are consequences of the
-target platform.
+6.0.10 on NeoForge, but moves it to Fabric 1.21.1 and Create Refabricated with
+Create 6.0.10 support. The differences below are intentional or are consequences
+of the target platform.
 
 ## Platform and dependencies
 
@@ -51,21 +51,21 @@ target platform.
 
 ## Recipes and data
 
-* The mod's recipe serializers accept both the upstream 1.7.2 JSON and the
-  shapes Create 6.0.0.0 reads:
-  * rolling and charging results accept `{"id": ..., "count", "components",
-    "chance"}` (upstream 6.0.10 style, used by all shipped recipes) and
-    `{"item": {"id", "components"}, "count", "chance"}` (Create 6.0.0 codec).
-  * liquid burning ingredients accept `neoforge:tag` / `neoforge:single`
-    with amounts in millibuckets (default 1000) and Create's `fluid_tag` /
-    `fluid_stack` with amounts in droplets (81,000 per bucket). The amount unit
-    follows the ingredient type.
-  * `fluid_tag`, `fluid_stack`, item and tag ingredients otherwise use Create
-    6.0.0's fluid and item codecs.
-* Create recipes in the shipped data use Create 6.0.0.0's JSON shapes: item
-  results are `{"item": {"id": ...}}`, fluids are `{"fluid": ..., "amount":
-  ...}` in droplets (81 per mB; 125 mB -> 10,125 droplets), and mechanical
-  crafting recipes carry `accept_mirrored`.
+* The mod's recipes use Create 6.0.10's processing recipe API: rolling is a
+  `StandardProcessingRecipe<SingleRecipeInput>`, charging and liquid burning
+  use `ProcessingRecipe<Input, Params>` with their own `ProcessingRecipeParams`
+  subclasses and a shared `CARecipeSerializer`.
+* Rolling and charging results accept Create 6.0.10's `{"id", "count",
+  "components", "chance"}` shape and its legacy `{"item": {"id",
+  "components"}, "count", "chance"}` shape through `ProcessingOutput.CODEC`.
+* Liquid burning ingredients accept Create 6.0.10's `fluid_tag` / `fluid_stack`
+  shape with amounts in droplets (81,000 per bucket), and the original
+  `neoforge:tag` / `neoforge:single` or plain `tag`/`fluid` shape with amounts
+  in millibuckets (default 1000). The amount unit follows the ingredient shape.
+* The shipped data pack keeps Create's fluid ingredient and fluid result shapes
+  (droplets, 81 per mB; 125 mB -> 10,125 droplets); item results use
+  `{"item": {"id": ...}}`, which Create 6.0.10 still reads through its legacy
+  output codec, and mechanical crafting recipes carry `accept_mirrored`.
 * `neoforge:conditions` were converted to Fabric's `fabric:load_conditions`
   (`fabric:all_mods_loaded`, `fabric:tags_populated`, etc.), and the removed
   `createaddition:has_fluid_tag` condition became `fabric:tags_populated`.
@@ -74,15 +74,14 @@ target platform.
 * Five conventional plate tags (`c:plates/brass`, `/copper`, `/gold`, `/iron`,
   `/zinc`) are shipped so the rolling and mechanical crafting recipes that
   take plates have entries in Fabric's tag space.
-* Charging as a sequenced assembly step needs a small mixin
-  (`SequencedRecipeMixin`) because Create 6.0.0.0's `SequencedRecipe.CODEC`
-  only dispatches Create's own recipe types. The network format still uses
-  Create's `ProcessingRecipeSerializer` subclass (`CARecipeSerializer`).
-* **Target version:** this release targets Create Refabricated 6.0.0.0. The
-  recipe layer was adapted backwards from 6.0.10; when the Create Refabricated
-  6.0.10 update is available these conversions should be revisited so the
-  shipped JSON can move back to its native 6.0.10 shapes. Machines, wires,
-  fluids and artwork are largely unaffected by that update.
+* Charging works as a sequenced assembly step natively: Create 6.0.10's
+  `SequencedRecipe.CODEC` dispatches through `Recipe.CODEC` and accepts any
+  `IAssemblyRecipe`. The 6.0.0.0-only `SequencedRecipeMixin` was removed.
+* **Target version:** this release targets Create Refabricated's Create 6.0.10
+  port (the merged `port/fabric/1.21.1` build). That build still reports
+  version `6.0.0.0` until Create's version string is bumped to `6.0.10`; the
+  previous addon release `v1.21.1-1.7.2.0` targets the old Create 6.0.0.0
+  release.
 
 ## Machine behaviour fixes and small differences
 
@@ -143,6 +142,9 @@ target platform.
 * Stale unused models that pointed at never-shipped or renamed textures were
   repaired so that every model reference resolves; `scripts/check_assets.py`
   validates models, blockstates, lang keys and texture references.
+* The NeoForge template `pack.mcmeta` (pack format 6) was removed, as in the sibling
+  Fabric ports, so Fabric provides the mod pack metadata and it is no longer marked
+  incompatible on 1.21.1.
 * Old `.mcmeta` animation files for the Tesla coil lightning are unchanged from
   upstream.
 
