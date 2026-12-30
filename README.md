@@ -77,12 +77,11 @@ This release is for Create 6.0.10. The previous addon release `v1.21.1-1.7.2.0` 
 |---|---|---|
 | Industrial Foregoing Refabricated | 3.6.40 | FE generators and machines on the other side of the conversion: a Bioreactor drives an electric motor through connectors, and an alternator fills a Dissolution Chamber |
 | JEI (Fabric) | 19.21.0.247 | Recipe categories for the rolling mill, Tesla coil, liquid burning and the charging step in sequenced assembly |
+| EMI (Fabric) | 1.1.20+1.21.1 | Native EMI categories for rolling, charging and liquid burning, the charging step in sequenced assembly, and the Diamond Grit Sandpaper catalyst |
 | REI (Fabric) | 16.0.799 | The same charging step in sequenced assembly through Create's REI integration |
 | CC:Tweaked | 1.115.1 | Peripherals for the digital adapter, electric motor, servo motor, modular accumulator, redstone relay and portable energy interface |
 
-JEI and REI are optional; the mod works without a recipe viewer. EMI uses Create's integration and
-shows the charging step with the pressing icon and the correct description, because the EMI API is not
-in the build.
+JEI, EMI and REI are optional; the mod works without a recipe viewer.
 
 ## Building from source
 
@@ -161,7 +160,7 @@ A production Fabric server (loader 0.17.3, Minecraft 1.21.1) with the remapped j
 6.0.10 build and Fabric API started: the mod logged `Create Crafts & Additions Initialized!`, loaded
 2,755 recipes without a createaddition error and shut down cleanly.
 
-Not verified: launching the game client (world rendering, Ponder scenes, JEI/REI screens, config
+Not verified: launching the game client (world rendering, Ponder scenes, JEI/EMI/REI screens, config
 screen), CC:Tweaked peripherals with CC installed, and an end-to-end sequenced assembly with a charging
 step in a live world. Those paths compile and their data and codecs are covered by the checks above.
 

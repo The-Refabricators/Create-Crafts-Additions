@@ -99,10 +99,13 @@ of the target platform.
   lookup; result rolling goes through Create's `rollResults()`.
 * **JEI:** liquid burning lists the fluid as an input rather than an output.
   The charging assembly step has its own category and drawing, shared with
-  REI. EMI is not a compile dependency here, so EMI's charging step falls back
-  to the pressing icon while keeping the correct step text.
-* **Recipe viewer compatibility:** JEI and REI categories are registered when
-  those mods are present; neither is required at boot.
+  REI and EMI.
+* **EMI:** rolling, charging and liquid burning have native EMI categories,
+  including the rolling mill, Tesla coil and blaze burner animations and the
+  Diamond Grit Sandpaper catalyst for Create's sandpaper polishing recipes.
+  Fluids in liquid burning recipes are listed as inputs.
+* **Recipe viewer compatibility:** JEI, EMI and REI categories are registered
+  when those mods are present; none is required at boot.
 
 ## Items and fluids
 
@@ -159,7 +162,7 @@ of the target platform.
   `computercraft` is loaded; the code compiles against the CC API but could not
   be tested with CC installed here.
 * **Client:** not launched in this environment. Rendering, resource reload,
-  Ponder scenes, JEI/REI screens and the config screen are therefore unverified
-  in-game; the resource and data checkers pass. The mod is safe on a dedicated
-  server and all common registries avoid client classes.
+  Ponder scenes, JEI/EMI/REI screens and the config screen are therefore
+  unverified in-game; the resource and data checkers pass. The mod is safe on a
+  dedicated server and all common registries avoid client classes.
 * **Sable / Simulated:** not available on Fabric and removed.

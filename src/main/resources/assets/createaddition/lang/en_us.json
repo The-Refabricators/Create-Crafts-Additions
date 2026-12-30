@@ -36,6 +36,10 @@
 
 	"createaddition.recipe.liquid_burning.burn_time": "Burn Time",
 
+	"emi.category.createaddition.rolling": "Rolling",
+	"emi.category.createaddition.charging": "Charging",
+	"emi.category.createaddition.liquid_burning": "Liquid Burning",
+
 	"createaddition.command.cca_api.link": "Click here to open API documentation",
 
 	"desc.immersiveengineering.info.mineral.sphalerite": "Sphalerite",

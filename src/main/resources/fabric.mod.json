@@ -12,7 +12,8 @@
   "entrypoints": {
     "main": ["com.mrh0.createaddition.CreateAddition"],
     "client": ["com.mrh0.createaddition.CreateAdditionClient"],
-    "jei_mod_plugin": ["com.mrh0.createaddition.compat.jei.CreateAdditionJEI"]
+    "jei_mod_plugin": ["com.mrh0.createaddition.compat.jei.CreateAdditionJEI"],
+    "emi": ["com.mrh0.createaddition.compat.emi.CreateAdditionEmiPlugin"]
   },
   "mixins": ["createaddition.mixins.json"],
   "depends": {
@@ -27,6 +28,7 @@
   "suggests": {
     "industrialforegoing": "*",
     "jei": "*",
+    "emi": "*",
     "computercraft": "*"
   }
 }

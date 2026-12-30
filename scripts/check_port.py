@@ -18,8 +18,9 @@ def check_metadata():
     meta = json.loads(mod.read_text())
     assert meta["id"] == "createaddition"
     assert {"main", "client"} <= meta["entrypoints"].keys()
+    assert {"jei_mod_plugin", "emi"} <= meta["entrypoints"].keys()
     assert {"create", "fabric-api", "graft"} <= meta["depends"].keys()
-    assert not ({"industrialforegoing", "jei", "computercraft"} & meta["depends"].keys())
+    assert not ({"industrialforegoing", "jei", "emi", "computercraft"} & meta["depends"].keys())
     states = {p.stem for pack in PACKS for p in (pack / "assets/createaddition/blockstates").glob("*.json")}
     assert not BLOCKS - states, f"Missing blockstates: {BLOCKS - states}"
     print(f"Fabric metadata and {len(BLOCKS)} blockstates OK")

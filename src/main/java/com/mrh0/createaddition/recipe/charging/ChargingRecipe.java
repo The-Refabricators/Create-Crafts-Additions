@@ -1,6 +1,7 @@
 package com.mrh0.createaddition.recipe.charging;
 
 import com.mrh0.createaddition.CreateAddition;
+import com.mrh0.createaddition.compat.emi.ChargingAssemblyEmiSubCategory;
 import com.mrh0.createaddition.compat.jei.ChargingAssemblySubCategory;
 import com.mrh0.createaddition.compat.jei.ReiChargingAssemblySubCategory;
 import com.mrh0.createaddition.index.CABlocks;
@@ -85,8 +86,7 @@ public class ChargingRecipe extends ProcessingRecipe<SingleRecipeInput, Charging
         return new SequencedAssemblySubCategoryType(
                 () -> ChargingAssemblySubCategory::new,
                 () -> ReiChargingAssemblySubCategory::new,
-                // There is no EMI API to compile against here. The press keeps EMI from crashing, the step text is right.
-                SequencedAssemblySubCategoryType.PRESSING.emi()
+                () -> ChargingAssemblyEmiSubCategory::new
         );
     }
 }

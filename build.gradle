@@ -10,6 +10,7 @@ allprojects {
         mavenLocal { content { includeGroup 'com.simibubi.create' } }
         maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
         maven { url = 'https://maven.blamejared.com/'; content { includeGroup 'mezz.jei' } }
+        maven { url = 'https://maven.terraformersmc.com/releases/'; content { includeGroup 'dev.emi' } }
         maven { url = 'https://maven.squiddev.cc/'; content { includeGroup 'cc.tweaked' } }
         mavenCentral()
     }
@@ -79,6 +80,7 @@ dependencies {
     implementation project(path: ':graft', configuration: 'namedElements')
     include project(':graft')
     modCompileOnly 'mezz.jei:jei-1.21.1-fabric-api:19.21.0.247'
+    modCompileOnly("dev.emi:emi-fabric:${emi_version}:api") { transitive = false }
     modCompileOnly('cc.tweaked:cc-tweaked-1.21.1-fabric-api:1.115.1') {
         exclude group: 'net.fabricmc.fabric-api'
     }
